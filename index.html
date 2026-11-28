@@ -23,6 +23,17 @@
   .video .ratio{position:relative;width:100%;padding-top:56.25%}
   .video .ratio > div,.video .ratio iframe{position:absolute;inset:0;width:100%;height:100%}
   .vbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+  /* locked player for players: a shield stops taps reaching YouTube, our own controls replace YouTube's */
+  .shield,.wm{display:none}
+  .video.locked .shield{display:block;position:absolute;inset:0;z-index:2;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .video.locked .wm{display:block;position:absolute;z-index:3;pointer-events:none;color:rgba(255,255,255,.38);font-weight:700;font-size:13px;
+    text-shadow:0 0 3px rgba(0,0,0,.7);white-space:nowrap;transition:top .8s,left .8s;user-select:none}
+  .pbar{display:none;align-items:center;gap:8px;padding:6px 12px 8px;background:var(--card);border-bottom:1px solid var(--line)}
+  .video.locked .pbar{display:flex}
+  .pbar input[type=range]{flex:1;accent-color:#34c79a;height:28px}
+  .pbar select{width:auto;padding:6px 8px;font-size:14px}
+  .pbar button{flex:0 0 auto;min-width:46px}
+  .ptime{font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted);white-space:nowrap}
   .vbar button{flex:0 0 auto}
   .clock{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700;font-size:18px}
   .panel{padding:14px 16px}
@@ -203,7 +214,13 @@
 
   <div class="layout">
     <div class="video">
-      <div class="ratio"><div id="yt"></div></div>
+      <div class="ratio"><div id="yt"></div><div class="shield" id="shield"></div><div class="wm" id="wm1"></div><div class="wm" id="wm2"></div></div>
+      <div class="pbar">
+        <button id="pp" aria-label="Play or pause">▶</button>
+        <input type="range" id="seek" min="0" max="0" step="1" value="0" aria-label="Match timeline">
+        <span class="ptime" id="ptime">0:00 / 0:00</span>
+        <select id="speed" aria-label="Speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+      </div>
       <div class="vbar">
         <button id="back10" aria-label="Back 10 seconds">⟲ 10s</button>
         <button id="back3" aria-label="Back 3 seconds">⟲ 3s</button>
@@ -381,17 +398,64 @@
     }, function(){ render(); toast('Could not load your tags · تعذر التحميل'); });
   });
 
-  /* ---- YouTube ---- */
+  /* ---- YouTube ----
+   * Players get a locked player: no YouTube controls, a transparent shield over the video (so the title,
+   * logo and "Watch on YouTube" can't be tapped), our own controls, and a moving watermark with their name.
+   * Coaches (admins) get the normal YouTube player. */
+  var lockedMode = null, apiLoaded = false;
+  function wantLocked(){ return !(auth && isAdmin(auth.player)); }
+  function makePlayer(at){
+    lockedMode = wantLocked();
+    document.querySelector('.video').classList.toggle('locked', lockedMode);
+    ready = false;
+    player = new YT.Player('yt', {
+      videoId: match ? match.videoId : '',
+      playerVars: lockedMode ? { playsinline:1, rel:0, modestbranding:1, fs:0, controls:0, disablekb:1, iv_load_policy:3 }
+                             : { playsinline:1, rel:0, modestbranding:1, fs:0, controls:1 },
+      events: { onReady:function(){ ready=true; if(at) { try{ player.seekTo(at, true); player.pauseVideo(); }catch(e){} } } }
+    });
+  }
   function loadYT(){
-    window.onYouTubeIframeAPIReady = function(){
-      player = new YT.Player('yt', {
-        videoId: match ? match.videoId : '',
-        playerVars: { playsinline:1, rel:0, modestbranding:1, fs:0, controls:1 },
-        events: { onReady:function(){ ready=true; } }
-      });
-    };
+    if(apiLoaded) return; apiLoaded = true;
+    window.onYouTubeIframeAPIReady = function(){ makePlayer(0); };
     var s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api'; document.head.appendChild(s);
   }
+  function checkLock(){
+    if(lockedMode && auth && $('wm1').textContent.indexOf(auth.player)<0) moveWM();
+    if(!player || lockedMode === null || wantLocked() === lockedMode) return;
+    var at = now();
+    try{ player.destroy(); }catch(e){}
+    var box=document.querySelector('.video .ratio'), d=document.createElement('div'); d.id='yt';
+    var old=$('yt'); if(old) old.remove(); box.insertBefore(d, box.firstChild);
+    makePlayer(at);
+  }
+  setInterval(checkLock, 1000);
+  function playing(){ try{ return player.getPlayerState()===1; }catch(e){ return false; } }
+  function togglePlay(){ if(!player||!ready) return; try{ if(playing()) player.pauseVideo(); else player.playVideo(); }catch(e){} }
+  $('shield').addEventListener('click', togglePlay);
+  $('pp').addEventListener('click', togglePlay);
+  ['contextmenu','dblclick'].forEach(function(ev){ document.querySelector('.video').addEventListener(ev, function(e){ e.preventDefault(); }); });
+  var dragging=false, seekEl=$('seek');
+  seekEl.addEventListener('input', function(){ dragging=true; $('ptime').textContent = fmt(+seekEl.value)+' / '+fmt(+seekEl.max); });
+  seekEl.addEventListener('change', function(){ dragging=false; if(player&&ready) player.seekTo(+seekEl.value, true); });
+  $('speed').addEventListener('change', function(){ if(player&&ready){ try{ player.setPlaybackRate(+$('speed').value); }catch(e){} } });
+  setInterval(function(){
+    if(!lockedMode || !player || !ready) return;
+    var d=0; try{ d=player.getDuration()||0; }catch(e){}
+    if(+seekEl.max !== Math.floor(d)) seekEl.max = Math.floor(d);
+    if(!dragging){ seekEl.value = Math.floor(now()); $('ptime').textContent = fmt(now())+' / '+fmt(d); }
+    $('pp').textContent = playing() ? '❚❚' : '▶';
+  }, 500);
+  function moveWM(){
+    if(!lockedMode) return;
+    var t=new Date(), dd=('0'+t.getDate()).slice(-2)+'/'+('0'+(t.getMonth()+1)).slice(-2)+'/'+t.getFullYear();
+    var txt=(auth ? auth.player : 'G FC · not logged in')+' · '+dd;
+    [['wm1',5,45],['wm2',50,90]].forEach(function(w){
+      var el=$(w[0]); el.textContent=txt;
+      el.style.top=(w[1]+Math.random()*(w[2]-w[1]-8))+'%'; el.style.left=(3+Math.random()*45)+'%';
+    });
+  }
+  moveWM(); setInterval(moveWM, 6000);
   function now(){ return (player && ready && player.getCurrentTime) ? player.getCurrentTime() : 0; }
   setInterval(function(){ $('clock').textContent = fmt(now()); }, 500);
   function seekBy(d){ if(player&&ready){ player.seekTo(Math.max(0,now()+d), true); } }

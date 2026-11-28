@@ -34,6 +34,12 @@
   .pbar select{width:auto;padding:6px 8px;font-size:14px}
   .pbar button{flex:0 0 auto;min-width:46px}
   .ptime{font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted);white-space:nowrap}
+  /* watch-only mode: the video fills the screen, tagging is hidden */
+  #watchBtn{background:#34c79a;color:#06281d;border:none;font-weight:700}
+  body.watch{overflow:hidden}
+  body.watch .video{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#000}
+  body.watch .video .ratio{flex:1;padding-top:0;height:auto}
+  body.watch #back3,body.watch .clock{display:none}
   .vbar button{flex:0 0 auto}
   .clock{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700;font-size:18px}
   .panel{padding:14px 16px}
@@ -225,6 +231,7 @@
         <button id="back10" aria-label="Back 10 seconds">⟲ 10s</button>
         <button id="back3" aria-label="Back 3 seconds">⟲ 3s</button>
         <button id="fwd10" aria-label="Forward 10 seconds">10s ⟳</button>
+        <button id="watchBtn" aria-label="Watch only, full screen">⛶ Watch · مشاهدة</button>
         <div class="clock" id="clock">0:00</div>
       </div>
     </div>
@@ -456,6 +463,20 @@
     });
   }
   moveWM(); setInterval(moveWM, 6000);
+  /* watch-only: hides tagging and fills the screen (real full screen where the phone allows it) */
+  function fsEl(){ return document.fullscreenElement || document.webkitFullscreenElement; }
+  function setWatch(on){
+    document.body.classList.toggle('watch', on);
+    $('watchBtn').textContent = on ? '✕ Exit · خروج' : '⛶ Watch · مشاهدة';
+    var de=document.documentElement;
+    if(on){
+      try{ var r=(de.requestFullscreen||de.webkitRequestFullscreen); if(r){ var pr=r.call(de); if(pr&&pr.then) pr.then(function(){ try{ screen.orientation.lock('landscape').catch(function(){}); }catch(e){} }).catch(function(){}); } }catch(e){}
+    } else if(fsEl()){
+      try{ (document.exitFullscreen||document.webkitExitFullscreen).call(document); }catch(e){}
+    }
+  }
+  $('watchBtn').addEventListener('click', function(){ setWatch(!document.body.classList.contains('watch')); });
+  ['fullscreenchange','webkitfullscreenchange'].forEach(function(ev){ document.addEventListener(ev, function(){ if(!fsEl() && document.body.classList.contains('watch')) setWatch(false); }); });
   function now(){ return (player && ready && player.getCurrentTime) ? player.getCurrentTime() : 0; }
   setInterval(function(){ $('clock').textContent = fmt(now()); }, 500);
   function seekBy(d){ if(player&&ready){ player.seekTo(Math.max(0,now()+d), true); } }

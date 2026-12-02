@@ -20,6 +20,11 @@
   header .m{color:var(--muted);font-size:12px}
   .wrap{max-width:1100px;margin:0 auto}
   .video{position:sticky;top:0;z-index:5;background:#000}
+  /* phones: keep the pinned video (and the YouTube frame inside it) on its own layer, so it doesn't shake
+     or lag behind while the page scrolls; and stop the page "bouncing" past the top or bottom */
+  .video{-webkit-transform:translateZ(0);transform:translateZ(0);will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+  .video .ratio iframe{-webkit-transform:translateZ(0);transform:translateZ(0)}
+  html,body{overscroll-behavior-y:none}
   .video .ratio{position:relative;width:100%;padding-top:56.25%}
   .video .ratio > div,.video .ratio iframe{position:absolute;inset:0;width:100%;height:100%}
   .vbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line)}
@@ -86,6 +91,10 @@
   .rev .rs button{margin-left:auto;padding:6px 12px;font-size:13px;background:var(--mint);color:#06281d;border:none;font-weight:700}
   .gkhead{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--muted);margin:4px 0 0}
   .hint{font-size:13px;color:var(--muted);margin:10px 0 0}
+  .donebox{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px}
+  .donebox.done{border-color:#34c79a;background:rgba(52,199,154,.08)}
+  .donebtn{width:100%;padding:12px;font-weight:700;background:#1f6f4f;border-color:#34c79a}
+  .donebtn:disabled{opacity:.45}
   h3{font-size:14px;margin:18px 0 8px;color:var(--muted);font-weight:600;letter-spacing:.02em}
   .list .row{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--card);
     border:1px solid var(--line);border-radius:10px;margin-bottom:8px;font-size:14px}
@@ -251,6 +260,7 @@
       <div id="adminList" style="display:none"></div>
       <h3 id="myHead">My tags · <span class="ar">لحظاتي</span></h3>
       <div class="list" id="list"><div class="empty">No tags yet · <span class="ar">لا توجد لحظات بعد</span></div></div>
+      <div id="doneBox" style="display:none"></div>
     </div>
   </div>
 </div>
@@ -396,7 +406,7 @@
     mine = load(key(), []).map(function(t){ t.status='failed'; return t; }); render();
     $('list').innerHTML='<div class="empty">Loading… · جارٍ التحميل</div>';
     var want = m.name;
-    if(isAdmin(auth.player)) loadAdminPlayers();
+    if(isAdmin(auth.player)) loadAdminPlayers(); else refreshDone();
     call('getMyTags', {player:auth.player, token:auth.token, match:want}, function(r){
       if(!match || match.name!==want) return;
       if(r && r.ok){ mine = r.tags.map(function(t){ t.status='saved'; return t; })
@@ -539,12 +549,12 @@
     $('gkTags').style.display = (gk || coach) ? '' : 'none';
     $('gkHead').style.display = coach ? '' : 'none';
     $('tags').classList.remove('disabled'); $('gkTags').classList.remove('disabled'); $('hint').style.display='none';
-    render();
+    render(); refreshDone();
     if(isAdmin(p)){ $('adminRow').style.display=''; loadAdminPlayers(); }
   }
   $('logout').onclick=function(){
     $('adminSel').value=''; showAdmin(false); $('adminRow').style.display='none';
-    store('gfc_auth', null); auth=null; mine=[]; render();
+    store('gfc_auth', null); auth=null; mine=[]; doneAt=null; render();
     $('whoBox').style.display='none'; $('nameBox').style.display='';
     $('player').value=''; onPlayer();
   };
@@ -713,8 +723,16 @@
       if(!r || !r.ok) return;
       var sel=$('adminSel'), keep=sel.value;
       sel.innerHTML='<option value="">— my own tagging —</option>';
-      r.players.slice().sort(function(a,b){ return b.count-a.count || a.name.localeCompare(b.name); }).forEach(function(p){
-        var o=document.createElement('option'); o.value=p.name; o.textContent=p.name+' ('+p.count+(p.count?' · '+(p.reviewed||0)+' reviewed':'')+(p.reviewed?' · '+(p.read||0)+' read':'')+')'; sel.appendChild(o); });
+      var srt=function(a,b){ return b.count-a.count || a.name.localeCompare(b.name); };
+      var opt=function(p){ var o=document.createElement('option'); o.value=p.name; o.textContent=(p.finished?'\u2705 ':'')+p.name+' ('+p.count+(p.count?' · '+(p.reviewed||0)+' reviewed':'')+(p.reviewed?' · '+(p.read||0)+' read':'')+')'; return o; };
+      if(r.hasSquad){
+        // squad for this match first, then everyone else
+        var ins=r.players.filter(function(p){ return p.inSquad; }).sort(srt), outs=r.players.filter(function(p){ return !p.inSquad; }).sort(srt);
+        var g1=document.createElement('optgroup'); g1.label='In the squad for this match ('+ins.length+' · '+ins.filter(function(p){ return p.finished; }).length+' finished)';
+        ins.forEach(function(p){ g1.appendChild(opt(p)); }); sel.appendChild(g1);
+        if(outs.length){ var g2=document.createElement('optgroup'); g2.label='Not in the squad ('+outs.length+')';
+          outs.forEach(function(p){ g2.appendChild(opt(p)); }); sel.appendChild(g2); }
+      } else r.players.slice().sort(srt).forEach(function(p){ sel.appendChild(opt(p)); });
       sel.value=keep; if(keep) loadAdminTags();
     });
   }
@@ -918,7 +936,58 @@
   }
 
   /* ---- list ---- */
+  /* ---- "I finished all my tags" (players only) ---- */
+  var doneAt = null;  // null = not known yet, '' = not finished, otherwise the date text
+  function refreshDone(){
+    doneAt=null; drawDone();
+    if(!auth || isAdmin(auth.player) || !match) return;
+    var want=match.name, who=auth.player;
+    call('finishStatus', {player:auth.player, token:auth.token, match:want}, function(r){
+      if(!auth || auth.player!==who || !match || match.name!==want) return;
+      if(r && r.ok){ doneAt=r.at||''; drawDone(); }
+    }, function(){});
+  }
+  function drawDone(){
+    var B=$('doneBox');
+    if(!auth || isAdmin(auth.player) || !match || doneAt==null){ B.style.display='none'; return; }
+    B.style.display=''; B.innerHTML='';
+    if(doneAt){
+      B.className='donebox done';
+      var p=document.createElement('p'); p.style.margin='0 0 8px';
+      p.textContent='✅ You told the coach you finished all your tags for this match ('+doneAt+')';
+      var pa=document.createElement('span'); pa.className='ar'; pa.style.display='block'; pa.textContent='أبلغت المدرب أنك أنهيت كل لحظاتك في هذه المباراة'; p.appendChild(pa);
+      var u=document.createElement('button'); u.textContent='Undo · تراجع'; u.style.padding='6px 12px';
+      u.onclick=function(){ setDone(false, u); };
+      B.appendChild(p); B.appendChild(u);
+    } else {
+      B.className='donebox';
+      var saved=mine.filter(function(t){ return t.status==='saved'; }).length;
+      var b=document.createElement('button'); b.className='donebtn';
+      b.textContent='✅ I finished all my tags for this match';
+      var ba=document.createElement('span'); ba.className='ar'; ba.style.cssText='display:block;color:inherit;font-weight:400'; ba.textContent='أنهيت كل لحظاتي في هذه المباراة'; b.appendChild(ba);
+      b.disabled = !saved || saved<mine.length;
+      b.onclick=function(){
+        if(!confirm('Press this ONLY when you watched the whole match and finished ALL your tags.\n\nاضغط فقط إذا شاهدت المباراة كاملة وأنهيت كل لحظاتك.\n\nAre you sure? · هل أنت متأكد؟')) return;
+        setDone(true, b);
+      };
+      var h=document.createElement('p'); h.className='hint';
+      h.textContent = !saved ? 'Add your tags first. · أضف لحظاتك أولاً.'
+        : (saved<mine.length ? 'Wait until all your tags are sent. · انتظر حتى تُرسل كل لحظاتك.'
+        : 'Press only when you finished the whole match. · اضغط فقط بعد الانتهاء من المباراة كاملة.');
+      B.appendChild(b); B.appendChild(h);
+    }
+  }
+  function setDone(v, btn){
+    btn.disabled=true; var want=match.name;
+    call('finishStatus', {player:auth.player, token:auth.token, match:want, set:v}, function(r){
+      if(!match || match.name!==want) return;
+      if(r && r.ok){ doneAt=r.at||''; drawDone(); toast(v ? 'Sent to the coach ✓ · تم الإبلاغ للمدرب' : 'Undone · تم التراجع'); }
+      else { btn.disabled=false; toast(r && r.reason==='notags' ? 'Add your tags first · أضف لحظاتك أولاً' : 'Could not save. Try again · حاول مرة أخرى'); }
+    }, function(){ btn.disabled=false; toast('Could not save. Try again · حاول مرة أخرى'); });
+  }
+
   function render(){
+    drawDone();
     var L=$('list'); L.innerHTML='';
     if(!mine.length){ L.innerHTML='<div class="empty">No tags yet · <span class="ar">لا توجد لحظات بعد</span></div>'; return; }
     var c={Correct:0,'Needs adjustment':0,Wrong:0}, n=0;

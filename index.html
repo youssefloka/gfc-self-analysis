@@ -25,6 +25,14 @@
   .video{-webkit-transform:translateZ(0);transform:translateZ(0);will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
   .video .ratio iframe{-webkit-transform:translateZ(0);transform:translateZ(0)}
   html,body{overscroll-behavior-y:none}
+  /* phones (portrait): the page itself never scrolls, only .wrap does. So the browser never hides its address bar
+     while you scroll, and the pinned video can't be pushed up under the top of the screen. */
+  @media (max-width:899px) and (min-height:501px){
+    html,body{height:100%;overflow:hidden}
+    body{padding-bottom:0}
+    .wrap{height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+          padding-bottom:calc(24px + env(safe-area-inset-bottom));box-sizing:border-box}
+  }
   .video .ratio{position:relative;width:100%;padding-top:56.25%}
   .video .ratio > div,.video .ratio iframe{position:absolute;inset:0;width:100%;height:100%}
   .vbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line)}
@@ -833,7 +841,7 @@
     function watch(){
       Array.prototype.forEach.call(document.querySelectorAll('.acard.on'), function(x){ x.classList.remove('on'); }); b.classList.add('on');
       if(player && ready){ player.seekTo(Math.max(0, t.seconds - 5), true); try{ player.playVideo(); }catch(e){} }
-      var v=document.querySelector('.video'); if(v && v.getBoundingClientRect().bottom < 60) window.scrollTo({top:0, behavior:'smooth'});
+      var v=document.querySelector('.video'); if(v && v.getBoundingClientRect().bottom < 60){ var w=document.querySelector('.wrap'); if(w && w.scrollHeight>w.clientHeight) w.scrollTo({top:0, behavior:'smooth'}); else window.scrollTo({top:0, behavior:'smooth'}); }
     }
     top.addEventListener('click', watch); body.addEventListener('click', watch);
     // coach review

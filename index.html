@@ -716,6 +716,7 @@
   /* ---- admin: view any player's tags ---- */
   var adminTags = [];
   function isAdmin(p){ return (cfg.admins||[]).indexOf(p) >= 0; }
+  function isViewer(p){ return (cfg.viewers||[]).indexOf(p) >= 0; }
   var TAG_COLORS = {'Won the ball':'#34c79a','Lost the ball':'#e5484d','Good decision':'#4a90e2','Mistake':'#e8a23b','Pressing':'#8e6cf0','Question for coach':'#71717a'};
   GK_TAGS.forEach(function(d){ if(!TAG_COLORS[d.tag]) TAG_COLORS[d.tag]=d.color; });
   function showAdmin(on){
@@ -846,6 +847,30 @@
     top.addEventListener('click', watch); body.addEventListener('click', watch);
     // coach review
     var rv=document.createElement('div'); rv.className='rev';
+    if(auth && isViewer(auth.player)){
+      // view-only admin: sees the review, the photos and the read status, but cannot review
+      var ro=document.createElement('div'); ro.style.fontSize='13px';
+      if(t.review){
+        var bd=document.createElement('span'); bd.className='vd '+t.review.split(' ')[0]; bd.style.cssText='font-weight:700;padding:1px 8px;border-radius:999px;font-size:12px;margin-right:6px';
+        bd.style.background={'Correct':'#34c79a','Needs adjustment':'#e8a23b','Wrong':'#e5484d'}[t.review]; bd.style.color=t.review==='Wrong'?'#fff':'#111';
+        bd.textContent={'Correct':'\u2713 Correct','Needs adjustment':'~ Needs adjustment','Wrong':'\u2717 Wrong'}[t.review];
+        ro.appendChild(bd);
+        if(t.by) ro.appendChild(document.createTextNode('by '+t.by));
+        if(t.note && t.note!=='undefined'){ var nn=document.createElement('div'); nn.style.marginTop='4px'; nn.textContent='Coach: '+t.note; ro.appendChild(nn); }
+      } else { ro.textContent='Not reviewed yet'; ro.style.color='var(--muted)'; }
+      rv.appendChild(ro);
+      if(t.photos && t.photos.length){
+        var pbx=document.createElement('div'); pbx.className='phs';
+        var vbtn=document.createElement('button'); vbtn.type='button'; vbtn.textContent='\ud83d\udcf7 View photos ('+t.photos.length+')';
+        vbtn.addEventListener('click', function(){ vbtn.disabled=true; vbtn.textContent='Loading\u2026';
+          loadAll(t, t.photos, function(bad){ pbx.innerHTML=''; t.photos.forEach(function(id){ if(t.photoCache && t.photoCache[id]) pbx.appendChild(thumb(t.photoCache[id])); }); if(bad){ pbx.appendChild(vbtn); vbtn.disabled=false; vbtn.textContent='Retry'; } }); });
+        pbx.appendChild(vbtn); rv.appendChild(pbx);
+      }
+      if(t.review){ var rs2=document.createElement('div'); rs2.className='rdstat '+(t.readAt?'yes':'no'); rs2.textContent = t.readAt ? ('\ud83d\udc41 Player read it \u00b7 '+t.readAt) : 'Not read by the player yet'; rv.appendChild(rs2); }
+      var vo=document.createElement('div'); vo.style.cssText='font-size:11px;color:var(--muted);margin-top:6px'; vo.textContent='View only'; rv.appendChild(vo);
+      b.appendChild(rv);
+      return b;
+    }
     var vb=document.createElement('div'); vb.className='vb';
     var pick=t.review||'';
     [['Correct','\u2713 Correct'],['Needs adjustment','~ Needs adjustment'],['Wrong','\u2717 Wrong']].forEach(function(o){

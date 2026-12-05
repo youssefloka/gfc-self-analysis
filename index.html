@@ -134,6 +134,43 @@
   .lb{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;padding:12px}
   .lb img{max-width:100%;max-height:100%;border-radius:8px}
   .empty{color:var(--muted);font-size:14px}
+  /* quick-pick answers */
+  .qgrp{font-size:11px;color:var(--muted);margin:8px 0 5px;font-weight:700;letter-spacing:.03em}
+  .qhint{font-weight:400;font-size:12px}
+  .chip.oth{border-style:dashed}
+  #qpBox .chip{padding:7px 10px;font-size:13px}
+  #sureChips .chip{min-width:92px;text-align:center}
+  #sureChips .chip.on[data-v="Sure"]{background:#34c79a;border-color:#34c79a;color:#06281d}
+  #sureChips .chip.on[data-v="Not sure"]{background:#e8a23b;border-color:#e8a23b;color:#2b1a00}
+  #sureChips .chip.on[data-v="Guessing"]{background:#8e6cf0;border-color:#8e6cf0;color:#fff}
+  .field.miss > label.l{color:var(--red)}
+  /* clip trim */
+  .cliprow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+  .cliprow button{padding:6px 10px;font-size:13px;border-radius:999px}
+  .clipt{color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
+  /* timelines */
+  .tlbar{display:none;align-items:center;gap:8px;padding:6px 12px 8px;background:var(--card);border-bottom:1px solid var(--line)}
+  .tlbar.on{display:flex}
+  .tl{position:relative;flex:1;height:26px;background:#111113;border:1px solid var(--line);border-radius:6px;cursor:pointer;touch-action:manipulation}
+  .tlm{position:absolute;top:3px;width:10px;height:18px;margin-left:-5px;border-radius:3px;border:2px solid #888;background:transparent;box-sizing:border-box}
+  .tlm{pointer-events:none}
+  .lane .lt{cursor:pointer}
+  .tlp{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:#fff;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+  .tlbar button{flex:0 0 auto;padding:5px 9px;font-size:12px;border-radius:999px}
+  .tlleg{font-size:11px;color:var(--muted);margin:4px 0 0}
+  .tlleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 3px 0 8px;vertical-align:-1px}
+  .team{margin-bottom:12px}
+  .team .dens{position:relative;height:36px;margin-left:112px;border-bottom:1px solid var(--line);margin-bottom:4px}
+  .team .dens b{position:absolute;bottom:0;background:#4a90e2;border-radius:2px 2px 0 0;opacity:.85}
+  .team .dens b.hot{background:#e8a23b}
+  .lane{display:flex;align-items:center;gap:6px;height:20px}
+  .lane .ln{width:106px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);cursor:pointer}
+  .lane .lt{position:relative;flex:1;height:14px;background:#151517;border-radius:3px}
+  .lane .lt .tlm{top:1px;width:8px;height:12px;margin-left:-4px;border-width:2px;cursor:pointer}
+  .lane .lt .tlm.sel{outline:2px solid #fff;outline-offset:1px}
+  .team .ax{position:relative;height:16px;margin-left:112px;font-size:10px;color:var(--muted)}
+  .team .ax span{position:absolute;transform:translateX(-50%)}
+  .team .ph2{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.7);pointer-events:none}
   /* sheet */
   .sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
   .sheet.open{display:flex}
@@ -249,6 +286,10 @@
         <button id="watchBtn" aria-label="Watch only, full screen">⛶ Watch · مشاهدة</button>
         <div class="clock" id="clock">0:00</div>
       </div>
+      <div class="tlbar" id="tlBar">
+        <div class="tl" id="tl" aria-label="My tags on the match timeline"><div class="tlp" id="tlp"></div></div>
+        <button id="tlMode" type="button">Colour: tag</button>
+      </div>
     </div>
 
     <div class="panel">
@@ -263,6 +304,7 @@
       <div class="tags disabled" id="gkTags" style="display:none"></div>
       <p class="hint" id="hint">Choose your name and enter your 4-digit PIN. Then play the video and tap a button at the moment you see yourself. · <span class="ar">اختر اسمك وأدخل الرقم السري (4 أرقام)، ثم شغّل الفيديو واضغط على الزر في اللحظة التي ترى فيها نفسك.</span></p>
 
+      <div id="teamBox" class="team" style="display:none"></div>
       <div id="adminList" style="display:none"></div>
       <h3 id="myHead">My tags · <span class="ar">لحظاتي</span></h3>
       <div class="list" id="list"><div class="empty">No tags yet · <span class="ar">لا توجد لحظات بعد</span></div></div>
@@ -276,6 +318,14 @@
     <div class="head">
       <span class="pill" id="sTime">0:00</span>
       <span class="pill" id="sTag">Tag</span>
+    </div>
+    <div class="field" id="clipBox">
+      <label class="l">My clip · <span class="ar">المقطع</span> &nbsp;<span class="clipt" id="clipT">0:00 → 0:00</span></label>
+      <div class="cliprow">
+        <span>Start · البداية</span><button type="button" data-c="s-1">−1s</button><button type="button" data-c="s+1">+1s</button>
+        <span>End · النهاية</span><button type="button" data-c="e-1">−1s</button><button type="button" data-c="e+1">+1s</button>
+        <button type="button" id="clipPlay">▶ Preview · معاينة</button>
+      </div>
     </div>
     <div id="mistakeBox" style="display:none">
       <div class="field">
@@ -314,6 +364,7 @@
       </div>
     </div>
     <div id="gkBox" style="display:none"></div>
+    <div id="qpBox"></div>
     <div id="analysisFields">
       <div class="field">
         <label class="l" for="saw">What did I see? · <span class="ar">ماذا رأيت؟</span></label>
@@ -326,6 +377,14 @@
       <div class="field">
         <label class="l" for="better">What could I have done better? · <span class="ar">ماذا كان يمكنني أن أفعل بشكل أفضل؟</span></label>
         <textarea id="better" rows="2"></textarea>
+      </div>
+    </div>
+    <div class="field" id="sureBox">
+      <label class="l">How sure am I? <span class="req">*</span> · <span class="ar">ما مدى تأكدي؟</span></label>
+      <div class="chips" id="sureChips">
+        <button type="button" class="chip" data-v="Sure">Sure<span class="ar">متأكد</span></button>
+        <button type="button" class="chip" data-v="Not sure">Not sure<span class="ar">غير متأكد</span></button>
+        <button type="button" class="chip" data-v="Guessing">Guessing<span class="ar">أخمّن</span></button>
       </div>
     </div>
     <div class="field">
@@ -564,6 +623,115 @@
     $('player').value=''; onPlayer();
   };
 
+  /* ---- quick-pick answers (outfield players): the three questions as chips, all required ---- */
+  var QP = [
+    {id:'saw', q:'What did I see?', qa:'ماذا رأيت؟', multi:true, hint:'one or more · واحد أو أكثر', groups:{
+      w:[['The ball coming to me','الكرة قادمة إليّ'],['A free teammate','زميل حر (غير مراقب)'],['A teammate making a run','زميل يقوم بتحرك'],
+         ['A chance for a third-man run','فرصة لتحرك اللاعب الثالث'],['Space in front of me','مساحة أمامي'],['Space behind their defence','مساحة خلف دفاعهم'],
+         ['Space on the other side (switch play)','مساحة في الجهة الأخرى (تغيير الملعب)'],['A chance for a one-two','فرصة لعمل ون تو'],
+         ['A chance to shoot','فرصة للتسديد'],['A chance to cross','فرصة للعرضية'],['An opponent pressing me','منافس يضغط عليّ'],
+         ['Many opponents around me','منافسون كثيرون حولي'],['A high / bouncing ball','كرة عالية / مرتدة'],['A throw-in / set piece','رمية تماس / كرة ثابتة'],
+         ["I didn't look (didn't scan)",'لم أنظر حولي']],
+      o:[['An opponent with the ball','منافس معه الكرة'],['A bad touch / weak-foot touch (chance to press)','لمسة سيئة / بالقدم الضعيفة (فرصة للضغط)'],
+         ['A pass I could intercept','تمريرة يمكنني قطعها'],['An opponent running at our goal / a counter-attack','منافس يجري نحو مرمانا / هجمة مرتدة'],
+         ['A teammate who needed cover','زميل يحتاج تغطية'],['A cross / ball into our box','عرضية / كرة داخل منطقتنا']] }},
+    {id:'decided', q:'What did I decide?', qa:'ماذا قررت؟', multi:false, hint:'choose one · اختر واحداً', groups:{
+      w:[['Pass forward','تمرير للأمام'],['Pass sideways / back','تمرير للجانب / للخلف'],['Pass into space (in front of him)','تمرير في المساحة (أمام زميلي)'],
+         ['One-touch pass','تمرير من لمسة واحدة'],['One-two','ون تو'],['Third-man combination','لعب مع اللاعب الثالث'],['Switch play','تغيير الملعب'],
+         ['Cross','عرضية'],['Shoot','تسديد'],['Dribble / carry','مراوغة / التقدم بالكرة'],['Turn','الدوران بالكرة'],['Control first, then pass','استلام ثم تمرير'],
+         ['Shield / keep the ball','حماية / الاحتفاظ بالكرة'],['Header','ضربة رأس'],['Clear it','إبعاد الكرة']],
+      o:[['Press the ball','الضغط على الكرة'],['Tackle','افتكاك الكرة (تدخل)'],['Intercept','قطع الكرة'],['Block the shot / pass','صد التسديدة / التمريرة'],
+         ["Delay / jockey (don't dive in)",'التأخير وعدم الاندفاع'],['Mark / cover','مراقبة / تغطية'],['Hold my position','الحفاظ على مركزي'],
+         ['Move to give an option','التحرك لأكون خياراً']] }},
+    {id:'better', q:'What could I have done better?', qa:'ماذا كان يمكنني أن أفعل بشكل أفضل؟', multi:true, hint:'one or more · واحد أو أكثر', groups:{
+      w:[['Scan earlier','أنظر حولي مبكراً'],['Better first touch','لمسة أولى أفضل'],['Open my body','أفتح جسمي'],['Pass earlier','أمرر مبكراً'],
+         ['Stronger pass','تمريرة أقوى'],['More accurate pass (on his foot / into space)','تمريرة أدق (في قدمه / في المساحة)'],['Play one touch','ألعب لمسة واحدة'],
+         ['Play the simple / safe pass','ألعب التمريرة السهلة / الآمنة'],['Choose another option','أختار حلاً آخر'],['Better shot (lower / on target)','تسديدة أفضل (أرضية / على المرمى)'],
+         ['Shield the ball','أحمي الكرة']],
+      o:[['Press harder / earlier','أضغط أقوى / مبكراً'],["Wait, don't dive in",'أنتظر ولا أندفع'],['Get closer to the play','أقترب من اللعب'],
+         ['Stay in my position / cover','أبقى في مركزي / أغطي'],['Keep it after winning it (pass to a teammate)','أحتفظ بها بعد افتكاكها (أمرر لزميل)'],
+         ['React faster','رد فعل أسرع'],['Move to give an option','أتحرك لأكون خياراً'],['Call / talk','أتكلم / أنادي']],
+      none:['Nothing, it was right','لا شيء، كان صحيحاً'] }}
+  ];
+  var QP_OTHER = ['Other – write it','أخرى – اكتبها'];
+  function buildQP(tag){
+    var box=$('qpBox'); box.innerHTML='';
+    var defFirst = (tag==='Won the ball' || tag==='Pressing');
+    QP.forEach(function(Q){
+      var f=document.createElement('div'); f.className='field'; f.id='qf_'+Q.id;
+      f.innerHTML='<label class="l">'+esc(Q.q)+' <span class="req">*</span> · <span class="ar">'+esc(Q.qa)+'</span><br><span class="qhint">'+esc(Q.hint)+'</span></label>';
+      var c=document.createElement('div'); c.id='qc_'+Q.id;
+      var order = defFirst ? [['o','Without the ball · بدون الكرة'],['w','With the ball · بالكرة']] : [['w','With the ball · بالكرة'],['o','Without the ball · بدون الكرة']];
+      function chip(o, extra){
+        var b=document.createElement('button'); b.type='button'; b.className='chip'+(extra?' '+extra:''); b.setAttribute('data-v', o[0]);
+        b.innerHTML=esc(o[0])+'<span class="ar">'+esc(o[1])+'</span>';
+        b.addEventListener('click', function(){
+          var was=b.classList.contains('on'), all=c.querySelectorAll('.chip');
+          if(!Q.multi || extra==='none'){ Array.prototype.forEach.call(all, function(x){ x.classList.remove('on'); }); }
+          else { var n=c.querySelector('.chip.none'); if(n) n.classList.remove('on'); }
+          if(Q.multi && extra!=='none') b.classList.toggle('on'); else if(!was) b.classList.add('on');
+          $('qo_'+Q.id).style.display = c.querySelector('.chip.oth.on') ? '' : 'none';
+          f.classList.remove('miss');
+        });
+        return b;
+      }
+      order.forEach(function(g){
+        var h=document.createElement('div'); h.className='qgrp'; h.textContent=g[1]; c.appendChild(h);
+        var w=document.createElement('div'); w.className='chips';
+        Q.groups[g[0]].forEach(function(o){ w.appendChild(chip(o)); });
+        c.appendChild(w);
+      });
+      var w2=document.createElement('div'); w2.className='chips'; w2.style.marginTop='8px';
+      if(Q.groups.none) w2.appendChild(chip(Q.groups.none, 'none'));
+      w2.appendChild(chip(QP_OTHER, 'oth'));
+      c.appendChild(w2);
+      f.appendChild(c);
+      var ot=document.createElement('textarea'); ot.id='qo_'+Q.id; ot.rows=2; ot.style.cssText='display:none;margin-top:8px';
+      ot.placeholder='Write it · اكتبها'; f.appendChild(ot);
+      box.appendChild(f);
+    });
+  }
+  /* returns {saw, decided, better} or {error: question} */
+  function readQP(){
+    var out={}, miss=null;
+    QP.forEach(function(Q){
+      var on=Array.prototype.map.call(document.querySelectorAll('#qc_'+Q.id+' .chip.on'), function(c){ return c.getAttribute('data-v'); });
+      var ot=$('qo_'+Q.id).value.trim();
+      var vals=on.map(function(v){ return v===QP_OTHER[0] ? (ot ? 'Other: '+ot : '') : v; });
+      if(!on.length || vals.indexOf('')>=0){ if(!miss) miss=Q; $('qf_'+Q.id).classList.add('miss'); }
+      out[Q.id]=vals.join(' + ');
+    });
+    if(miss) return {error:miss};
+    return out;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#sureChips .chip'), function(c){
+    c.addEventListener('click', function(){ var was=c.classList.contains('on');
+      Array.prototype.forEach.call(document.querySelectorAll('#sureChips .chip'), function(x){ x.classList.remove('on'); });
+      if(!was) c.classList.add('on'); $('sureBox').classList.remove('miss'); }); });
+  /* ---- clip (5 s before and after the tag, the player can trim it) ---- */
+  function drawClip(){ if(pending) $('clipT').textContent = fmt(pending.cs)+' → '+fmt(pending.ce)+' ('+(pending.ce-pending.cs)+'s)'; }
+  Array.prototype.forEach.call(document.querySelectorAll('#clipBox [data-c]'), function(b){
+    b.addEventListener('click', function(){
+      if(!pending) return; var c=b.getAttribute('data-c'), s=pending.seconds;
+      if(c==='s-1') pending.cs=Math.max(0, Math.max(s-30, pending.cs-1));
+      if(c==='s+1') pending.cs=Math.min(s, pending.cs+1);
+      if(c==='e-1') pending.ce=Math.max(s, pending.ce-1);
+      if(c==='e+1') pending.ce=Math.min(s+30, pending.ce+1);
+      if(pending.ce<=pending.cs) pending.ce=pending.cs+1;
+      drawClip();
+    }); });
+  $('clipPlay').addEventListener('click', function(){ if(pending) playClip({clipStart:pending.cs, clipEnd:pending.ce}); });
+  /* plays a tag's clip and stops at its end */
+  var clipStop = null;
+  function playClip(t){
+    if(!player || !ready) return;
+    var a = (t.clipStart!=null && !isNaN(t.clipStart)) ? +t.clipStart : Math.max(0, t.seconds-5);
+    var e = (t.clipEnd!=null && !isNaN(t.clipEnd)) ? +t.clipEnd : t.seconds+5;
+    try{ player.seekTo(a, true); player.playVideo(); }catch(x){}
+    clipStop = e;
+  }
+  setInterval(function(){ if(clipStop!=null && player && ready){ var n=now(); if(n>=clipStop){ clipStop=null; try{ player.pauseVideo(); }catch(x){} } } }, 200);
+
   /* ---- tagging ---- */
   function openTag(tag, gkDef){
       if(!auth){ toast('Choose your name and enter your PIN first · اختر اسمك وأدخل رقمك السري'); return; }
@@ -572,14 +740,21 @@
       $('sTime').textContent = fmt(pending.seconds);
       $('sTag').textContent = gkDef ? gkDef.label : tag;
       var qOnly = (tag==='Question for coach');
-      $('analysisFields').style.display = qOnly ? 'none' : '';
+      pending.cs = Math.max(0, pending.seconds-5); pending.ce = pending.seconds+5; drawClip();
+      $('clipBox').style.display = qOnly ? 'none' : '';
+      $('sureBox').style.display = qOnly ? 'none' : ''; $('sureBox').classList.remove('miss');
+      Array.prototype.forEach.call(document.querySelectorAll('#sureChips .chip'), function(c){ c.classList.remove('on'); });
+      // outfield players: chip answers (required). Goalkeepers keep the written answers (optional).
+      if(!qOnly && !gkDef) buildQP(tag); else $('qpBox').innerHTML='';
+      $('analysisFields').style.display = (qOnly || !gkDef) ? 'none' : '';
       $('mistakeBox').style.display = (!gkDef && tag==='Mistake') ? '' : 'none'; resetMistake();
       $('pressBox').style.display = (!gkDef && tag==='Pressing') ? '' : 'none';
       Array.prototype.forEach.call(document.querySelectorAll('#pChips .chip'), function(c){ c.classList.remove('on'); });
       renderGkBox(gkDef);
       ['saw','decided','better','question'].forEach(function(id){ $(id).value=''; });
       $('sheet').classList.add('open');
-      setTimeout(function(){ (qOnly ? $('question') : $('saw')).focus(); }, 50);
+      $('sheet').querySelector('.box').scrollTop = 0;
+      if(qOnly) setTimeout(function(){ $('question').focus(); }, 50);
   }
   Array.prototype.forEach.call(document.querySelectorAll('#tags .tag'), function(b){
     b.addEventListener('click', function(){ openTag(b.getAttribute('data-tag'), null); });
@@ -683,7 +858,15 @@
     if(!match){ toast('No match video yet · لا يوجد فيديو'); return; }
     var t = { player:auth.player, match:match.name, tag:pending.tag, seconds:pending.seconds,
       saw:$('saw').value.trim(), decided:$('decided').value.trim(), better:$('better').value.trim(),
-      question:$('question').value.trim(), mistake:'', movement:'', pressing:'', gk:'', status:'sending', id:Date.now() };
+      question:$('question').value.trim(), mistake:'', movement:'', pressing:'', gk:'', status:'sending', id:Date.now(),
+      sure:'', clipStart:pending.cs, clipEnd:pending.ce };
+    if(t.tag!=='Question for coach'){
+      if(!pending.gk){ var qp=readQP(); if(qp.error){ toast('Answer: '+qp.error.q+' · '+qp.error.qa); $('qf_'+qp.error.id).scrollIntoView({block:'center', behavior:'smooth'}); return; }
+        t.saw=qp.saw; t.decided=qp.decided; t.better=qp.better; }
+      var su=chipsOn('sureChips');
+      if(!su.length){ $('sureBox').classList.add('miss'); toast('Answer: How sure am I? · ما مدى تأكدي؟'); $('sureBox').scrollIntoView({block:'center', behavior:'smooth'}); return; }
+      t.sure=su[0];
+    }
     if(t.tag==='Mistake'){
       var m=chipsOn('mChips');
       if(!m.length){ toast('Choose the mistake · اختر الخطأ'); return; }
@@ -703,8 +886,8 @@
   };
   function send(t){
     t.status='sending'; render();
-    call('saveTag', {player:t.player, token:auth?auth.token:'', match:t.match, tag:t.tag, seconds:t.seconds, saw:t.saw, decided:t.decided, better:t.better, question:t.question, mistake:t.mistake||'', movement:t.movement||'', pressing:t.pressing||'', gk:t.gk||''},
-      function(){ t.status='saved'; persist(t); render(); toast('Saved ✓ · تم الحفظ'); },
+    call('saveTag', {player:t.player, token:auth?auth.token:'', match:t.match, tag:t.tag, seconds:t.seconds, saw:t.saw, decided:t.decided, better:t.better, question:t.question, mistake:t.mistake||'', movement:t.movement||'', pressing:t.pressing||'', gk:t.gk||'', sure:t.sure||'', clipStart:t.clipStart, clipEnd:t.clipEnd},
+      function(r){ t.status='saved'; if(r && r.row) t.row=r.row; persist(t); render(); toast('Saved ✓ · تم الحفظ'); },
       function(e){ t.status='failed'; persist(t); render();
         if(e && String(e.message||e).indexOf('AUTH')>=0){ toast('Please log in again · سجّل الدخول مرة أخرى'); $('logout').click(); }
         else toast('Not saved — tap Retry · لم يتم الحفظ'); });
@@ -720,6 +903,7 @@
     $('adminList').style.display = on ? '' : 'none';
     $('adminFilter').style.display = on ? '' : 'none'; $('reviewFilter').style.display = on ? '' : 'none';
     $('myHead').style.display = on ? 'none' : ''; $('list').style.display = on ? 'none' : '';
+    if(!on) $('teamBox').style.display='none';
     if(on){ $('tags').style.display='none'; $('gkTags').style.display='none'; }
     else if(auth){ var gk=isGK(auth.player), coach=/^Coach /.test(auth.player);
       $('tags').style.display = gk ? 'none' : ''; $('gkTags').style.display = (gk||coach) ? '' : 'none'; }
@@ -728,7 +912,7 @@
     call('adminView', {player:auth.player, token:auth.token, match:match?match.name:''}, function(r){
       if(!r || !r.ok) return;
       var sel=$('adminSel'), keep=sel.value;
-      sel.innerHTML='<option value="">— my own tagging —</option>';
+      sel.innerHTML='<option value="">— my own tagging —</option><option value="__team__">\u2605 Whole team timeline</option>';
       var srt=function(a,b){ return b.count-a.count || a.name.localeCompare(b.name); };
       var opt=function(p){ var o=document.createElement('option'); o.value=p.name; o.textContent=(p.finished?'\u2705 ':'')+p.name+' ('+p.count+(p.count?' · '+(p.reviewed||0)+' reviewed':'')+(p.reviewed?' · '+(p.read||0)+' read':'')+')'; return o; };
       if(r.hasSquad){
@@ -744,12 +928,15 @@
   }
   function loadAdminTags(){
     var who=$('adminSel').value;
+    $('teamBox').style.display = who==='__team__' ? '' : 'none';
     if(!who){ showAdmin(false); return; }
     showAdmin(true); $('adminList').innerHTML='<div class="empty">Loading… · جارٍ التحميل</div>';
+    if(who==='__team__') $('teamBox').innerHTML='';
     call('adminView', {player:auth.player, token:auth.token, match:match?match.name:'', target:who}, function(r){
       if($('adminSel').value!==who) return;
       if(!r || !r.ok){ $('adminList').innerHTML='<div class="empty">Could not load.</div>'; return; }
-      adminTags = r.tags.slice().sort(function(a,b){ return a.seconds-b.seconds; });
+      if(who==='__team__'){ teamTags=r.tags.slice().sort(function(a,b){ return a.seconds-b.seconds; }); teamSel=null; adminTags=teamTags; }
+      else adminTags = r.tags.slice().sort(function(a,b){ return a.seconds-b.seconds; });
       var f=$('adminFilter'), types={}; adminTags.forEach(function(t){ types[t.tag]=(types[t.tag]||0)+1; });
       f.innerHTML='<option value="">All tags ('+adminTags.length+')</option>';
       Object.keys(types).forEach(function(k){ var o=document.createElement('option'); o.value=k; o.textContent=tagLabel(k)+' ('+types[k]+')'; f.appendChild(o); });
@@ -759,7 +946,18 @@
   $('adminSel').addEventListener('change', loadAdminTags);
   $('adminFilter').addEventListener('change', renderAdmin);
   $('reviewFilter').addEventListener('change', renderAdmin);
+  function passFilter(t){
+    var f=$('adminFilter').value, rf=$('reviewFilter').value;
+    if(f && t.tag!==f) return false;
+    if(rf==='todo') return !t.review;
+    if(rf==='fix') return t.review==='Wrong' || t.review==='Needs adjustment';
+    if(rf==='unread') return !!t.review && !t.readAt;
+    if(rf==='read') return !!t.review && !!t.readAt;
+    if(rf) return t.review===rf;
+    return true;
+  }
   function renderAdmin(){
+    if($('adminSel').value==='__team__'){ renderTeam(); return; }
     var L=$('adminList'), f=$('adminFilter').value, rf=$('reviewFilter').value; L.innerHTML='';
     var list=adminTags.filter(function(t){
       if(f && t.tag!==f) return false;
@@ -773,12 +971,113 @@
     var done=c.Correct+c['Needs adjustment']+c.Wrong;
     var sum=document.createElement('p'); sum.className='asum';
     sum.textContent=$('adminSel').value+' · showing '+list.length+' of '+adminTags.length+' · reviewed '+done+'/'+adminTags.length+
-      ' (✓ '+c.Correct+' · ~ '+c['Needs adjustment']+' · ✗ '+c.Wrong+') · tap the time to watch (starts 5s before)';
+      ' (✓ '+c.Correct+' · ~ '+c['Needs adjustment']+' · ✗ '+c.Wrong+') · tap a tag to watch its clip';
     L.appendChild(sum);
     var sum2=document.createElement('p'); sum2.className='asum asum2'; L.appendChild(sum2); readSummary();
     if(!list.length){ var e=document.createElement('div'); e.className='empty'; e.textContent='No tags here.'; L.appendChild(e); return; }
     list.forEach(function(t){ L.appendChild(adminCard(t)); });
   }
+  /* ---- timelines ----
+   * Player timeline (under the video): the player's own tags, or the tags of the player a coach is viewing.
+   * Hollow = waiting for the coach. "Colour: tag" = tag colours; "Colour: coach" = the coach's verdict.
+   * Team timeline (coaches, "Whole team timeline"): one row per player + a strip showing when many players tagged. */
+  var tlMode = load('gfc_tlmode', 'tag');
+  var VCOL = {'Correct':'#34c79a','Needs adjustment':'#e8a23b','Wrong':'#e5484d'};
+  function tlList(){ if(!auth) return null; var a=$('adminSel').value; if(a==='__team__') return null; return a ? adminTags : mine; }
+  function vidDur(){ var d=0; try{ d=(player && ready) ? player.getDuration()||0 : 0; }catch(e){} return d; }
+  function tlScale(list){ var d=vidDur(); if(!d){ (list||[]).forEach(function(t){ d=Math.max(d, (+t.clipEnd||t.seconds)+60); }); } return d||1; }
+  function paintMark(t, el){
+    if(tlMode==='verdict'){ var vc=VCOL[t.review]; if(vc){ el.style.background=vc; el.style.borderColor=vc; } else el.style.borderColor='#71717a'; }
+    else { var c=TAG_COLORS[t.tag]||'#71717a'; el.style.borderColor=c; if(t.review) el.style.background=c; }
+  }
+  var tlKey='';
+  function drawTL(force){
+    var list=tlList(), bar=$('tlBar');
+    if(!list || !list.length){ bar.classList.remove('on'); tlKey=''; return; }
+    bar.classList.add('on');
+    var d=tlScale(list), k=d+'|'+tlMode+'|'+list.map(function(t){ return t.seconds+(t.review||'')+t.tag; }).join(',');
+    if(!force && k===tlKey) return; tlKey=k;
+    var tl=$('tl'); Array.prototype.slice.call(tl.querySelectorAll('.tlm')).forEach(function(x){ x.remove(); });
+    list.forEach(function(t){
+      var m=document.createElement('div'); m.className='tlm'; m.style.left=(100*Math.min(1,t.seconds/d))+'%'; paintMark(t, m);
+      m.title=fmt(t.seconds)+' · '+tagLabel(t.tag)+(t.review?' · '+t.review:' · waiting for the coach');
+      tl.appendChild(m);
+    });
+    $('tlMode').textContent = tlMode==='verdict' ? 'Colour: coach · المدرب' : 'Colour: tag · اللحظة';
+  }
+  $('tlMode').addEventListener('click', function(){ tlMode = tlMode==='verdict' ? 'tag' : 'verdict'; store('gfc_tlmode', tlMode); drawTL(true); if($('adminSel').value==='__team__') renderTeam(); });
+  /* nearest tag to a tap on a timeline row (marks can overlap); null if none within 12px */
+  function nearestTag(list, el, x){
+    var r=el.getBoundingClientRect(), d=tlScale(list), best=null, bd=1e9;
+    list.forEach(function(t){ var px=r.left + r.width*Math.min(1,t.seconds/d), dd=Math.abs(px-x); if(dd<bd){ bd=dd; best=t; } });
+    return bd<=12 ? best : null;
+  }
+  $('tl').addEventListener('click', function(e){
+    var list=tlList()||[], t=nearestTag(list, this, e.clientX);
+    if(t){ playClip(t); toast(fmt(t.seconds)+' · '+tagLabel(t.tag)+(t.review?' · '+t.review:' · waiting for the coach')); return; }
+    var r=this.getBoundingClientRect(); if(player&&ready) player.seekTo(Math.max(0,(e.clientX-r.left)/r.width*tlScale(list)), true); });
+  setInterval(function(){
+    drawTL(false);
+    var list=tlList(); if(list && list.length) $('tlp').style.left=(100*Math.min(1, now()/tlScale(list)))+'%';
+    var ph=document.querySelector('#teamBox .ph2'); if(ph && teamTags.length) ph.style.left='calc(112px + (100% - 112px) * '+Math.min(1, now()/tlScale(teamTags))+')';
+  }, 500);
+
+  var teamTags=[], teamSel=null;
+  function renderTeam(){
+    var B=$('teamBox'), L=$('adminList'); B.innerHTML=''; L.innerHTML='';
+    var list=teamTags.filter(passFilter), d=tlScale(teamTags);
+    var players=[]; (cfg.players||[]).forEach(function(n){ if(teamTags.some(function(t){ return t.player===n; })) players.push(n); });
+    teamTags.forEach(function(t){ if(players.indexOf(t.player)<0) players.push(t.player); });
+    var rv=teamTags.filter(function(t){ return t.review; }).length;
+    var sum=document.createElement('p'); sum.className='asum';
+    sum.textContent='Whole team · '+teamTags.length+' tags from '+players.length+' players · reviewed '+rv+'/'+teamTags.length+' · showing '+list.length+'. Hollow = not reviewed yet. Tap a mark to watch and review it.';
+    var cb=document.createElement('button'); cb.type='button'; cb.id='teamMode'; cb.style.cssText='padding:5px 10px;font-size:12px;border-radius:999px;margin:0 0 8px';
+    cb.textContent = tlMode==='verdict' ? 'Colour: coach verdict (tap for tag colours)' : 'Colour: tag (tap for coach verdict)';
+    cb.addEventListener('click', function(){ $('tlMode').click(); });
+    B.appendChild(sum); B.appendChild(cb);
+    // when many players tagged the same minute
+    var BIN=60, nb=Math.max(1, Math.ceil(d/BIN)), bins=[]; for(var i=0;i<nb;i++) bins.push({});
+    list.forEach(function(t){ var k=Math.min(nb-1, Math.floor(t.seconds/BIN)); bins[k][t.player]=1; });
+    var cnt=bins.map(function(b){ return Object.keys(b).length; }), mx=Math.max.apply(null, cnt.concat([1]));
+    var dens=document.createElement('div'); dens.className='dens'; dens.title='How many players tagged each minute';
+    cnt.forEach(function(c, i){ if(!c) return; var b=document.createElement('b');
+      b.style.left=(100*i*BIN/d)+'%'; b.style.width='calc('+(100*BIN/d)+'% - 1px)'; b.style.height=(100*c/mx)+'%';
+      if(c>=Math.max(3, mx*0.6)) b.className='hot';
+      b.title=fmt(i*BIN)+'–'+fmt((i+1)*BIN)+': '+c+' player'+(c>1?'s':'');
+      b.style.cursor='pointer'; b.addEventListener('click', function(){ if(player&&ready){ player.seekTo(i*BIN, true); } });
+      dens.appendChild(b); });
+    B.appendChild(dens);
+    var lanes=document.createElement('div'); lanes.style.position='relative';
+    players.forEach(function(n){
+      var row=document.createElement('div'); row.className='lane';
+      var nm=document.createElement('div'); nm.className='ln'; nm.textContent=n.replace(/^Coach /,'C. '); nm.title='Open '+n;
+      nm.addEventListener('click', function(){ $('adminSel').value=n; loadAdminTags(); });
+      var lt=document.createElement('div'); lt.className='lt';
+      list.filter(function(t){ return t.player===n; }).forEach(function(t){
+        var m=document.createElement('div'); m.className='tlm'+(teamSel===t?' sel':''); m.style.left=(100*Math.min(1,t.seconds/d))+'%'; paintMark(t, m);
+        m.title=n+' · '+fmt(t.seconds)+' · '+tagLabel(t.tag)+(t.review?' · '+t.review:' · not reviewed');
+        lt.appendChild(m);
+      });
+      lt.addEventListener('click', function(e){ var mine2=list.filter(function(t){ return t.player===n; }), t=nearestTag(mine2.length?mine2:[], lt, e.clientX);
+        if(!t){ var r=lt.getBoundingClientRect(); if(player&&ready) player.seekTo(Math.max(0,(e.clientX-r.left)/r.width*d), true); return; }
+        teamSel=t; renderTeam(); playClip(t); });
+      row.appendChild(nm); row.appendChild(lt); lanes.appendChild(row);
+    });
+    var ph=document.createElement('div'); ph.className='ph2'; lanes.appendChild(ph);
+    B.appendChild(lanes);
+    var ax=document.createElement('div'); ax.className='ax';
+    for(var m2=0; m2*60<=d; m2+=10){ var sp=document.createElement('span'); sp.style.left=(100*m2*60/d)+'%'; sp.textContent=m2+"'"; ax.appendChild(sp); }
+    B.appendChild(ax);
+    var lg=document.createElement('p'); lg.className='tlleg';
+    lg.innerHTML = tlMode==='verdict' ? 'Coach:<i style="background:#34c79a"></i>Correct<i style="background:#e8a23b"></i>Needs adjustment<i style="background:#e5484d"></i>Wrong<i style="border:2px solid #71717a"></i>not reviewed'
+      : 'Tags:'+Object.keys(TAG_COLORS).filter(function(k){ return teamTags.some(function(t){ return t.tag===k; }); }).map(function(k){ return '<i style="background:'+TAG_COLORS[k]+'"></i>'+esc(tagLabel(k)); }).join('');
+    B.appendChild(lg);
+    if(teamSel && teamTags.indexOf(teamSel)>=0){
+      var h=document.createElement('p'); h.className='asum'; h.textContent=teamSel.player; h.style.cssText='font-weight:700;color:var(--text);margin-top:10px';
+      L.appendChild(h); var card=adminCard(teamSel); card.classList.add('on'); L.appendChild(card);
+    } else { var e=document.createElement('div'); e.className='empty'; e.textContent='Tap a mark on a player\'s row to watch it and review it here.'; L.appendChild(e); }
+  }
+
   /* ---- coach photos ---- */
   function shrinkImage(file, done){
     var fr=new FileReader();
@@ -830,15 +1129,15 @@
     var top=document.createElement('div'); top.className='top watch';
     var tm=document.createElement('span'); tm.className='tm'; tm.textContent=fmt(t.seconds);
     var tg=document.createElement('span'); tg.className='tg'; tg.textContent=tagLabel(t.tag); tg.style.background=TAG_COLORS[t.tag]||'#52525b';
-    var pl=document.createElement('span'); pl.className='play'; pl.textContent='\u25b6 watch (from 5s before)';
+    var pl=document.createElement('span'); pl.className='play'; pl.textContent='\u25b6 watch clip '+fmt(t.clipStart!=null?t.clipStart:t.seconds-5)+'\u2013'+fmt(t.clipEnd!=null?t.clipEnd:t.seconds+5);
     top.appendChild(tm); top.appendChild(tg); top.appendChild(pl); b.appendChild(top);
     var body=document.createElement('div'); body.className='watch'; b.appendChild(body);
     function line(k,v){ if(!v || v==='undefined') return; var d=document.createElement('div'); var kk=document.createElement('span'); kk.className='k'; kk.textContent=k+': '; d.appendChild(kk); d.appendChild(document.createTextNode(v)); body.appendChild(d); }
     line('Mistake', t.mistake); line('Right movement', t.movement); line('Pressing', t.pressing); line('Detail', t.gk);
-    line('Saw', t.saw); line('Decided', t.decided); line('Could do better', t.better); line('Question', t.question);
+    line('Saw', t.saw); line('Decided', t.decided); line('Could do better', t.better); line('How sure', t.sure); line('Question', t.question);
     function watch(){
       Array.prototype.forEach.call(document.querySelectorAll('.acard.on'), function(x){ x.classList.remove('on'); }); b.classList.add('on');
-      if(player && ready){ player.seekTo(Math.max(0, t.seconds - 5), true); try{ player.playVideo(); }catch(e){} }
+      playClip(t);
       var v=document.querySelector('.video'); if(v && v.getBoundingClientRect().bottom < 60){ var w=document.querySelector('.wrap'); if(w && w.scrollHeight>w.clientHeight) w.scrollTo({top:0, behavior:'smooth'}); else window.scrollTo({top:0, behavior:'smooth'}); }
     }
     top.addEventListener('click', watch); body.addEventListener('click', watch);
@@ -930,13 +1229,14 @@
       var newCount=plist.filter(function(x){ return x.data; }).length;
       if(!pick && (nt.value.trim() || newCount)){ toast('Choose Correct, Needs adjustment or Wrong'); return; }
       sv.disabled=true; st.textContent = newCount ? ('Saving (uploading '+newCount+' photo'+(newCount>1?'s':'')+')…') : 'Saving…';
-      var arg={player:auth.player, token:auth.token, target:$('adminSel').value, row:t.row, seconds:t.seconds, verdict:pick, note:nt.value.trim()};
+      var arg={player:auth.player, token:auth.token, target:t.player||$('adminSel').value, row:t.row, seconds:t.seconds, verdict:pick, note:nt.value.trim()};
       if(phChanged) arg.photos=plist.map(function(x){ return x.id || x.data; });
       call('reviewTag', arg, function(r){
         if(r && r.ok){ t.review=r.verdict; t.note=r.note; t.by=r.by; t.readAt=r.readAt||''; if(t._rdDraw) t._rdDraw(); t.photoCache=t.photoCache||{}; var ids=r.photos||[];
           if(phChanged) ids.forEach(function(id, i){ if(plist[i] && plist[i].data) t.photoCache[id]=plist[i].data; });
           t.photos=ids; plist=ids.map(function(id){ return {id:id}; }); phChanged=false; phDraw(); mark();
-          st.textContent = t.review ? ('Saved \u2713 · '+t.review+(ids.length?' · '+ids.length+' photo'+(ids.length>1?'s':''):'')) : 'Review cleared'; refreshSummary(); }
+          st.textContent = t.review ? ('Saved \u2713 · '+t.review+(ids.length?' · '+ids.length+' photo'+(ids.length>1?'s':''):'')) : 'Review cleared'; refreshSummary();
+          if($('adminSel').value==='__team__'){ var keep=st.textContent; renderTeam(); var ns=document.querySelector('#adminList .rs span'); if(ns) ns.textContent=keep; } else drawTL(true); }
         else if(r && (r.reason==='photosize' || r.reason==='photo' || r.reason==='photocount')){ st.textContent='Photo problem (too large or more than 4) — try again'; sv.disabled=false; }
         else if(r && r.reason==='moved'){ st.textContent='This tag moved in the sheet — reload the player'; sv.disabled=false; }
         else { st.textContent='Not saved — try again'; sv.disabled=false; }
@@ -1020,6 +1320,9 @@
     drawDone();
     var L=$('list'); L.innerHTML='';
     if(!mine.length){ L.innerHTML='<div class="empty">No tags yet · <span class="ar">لا توجد لحظات بعد</span></div>'; return; }
+    var lg=document.createElement('p'); lg.className='tlleg'; lg.style.margin='0 0 8px';
+    lg.textContent='Your timeline under the video: tap a mark (or a time below) to watch your clip. Hollow = waiting for the coach. · اضغط على العلامة لمشاهدة المقطع';
+    L.appendChild(lg);
     var c={Correct:0,'Needs adjustment':0,Wrong:0}, n=0;
     mine.forEach(function(t){ if(c.hasOwnProperty(t.review)){ c[t.review]++; n++; } });
     if(n){ var p=document.createElement('p'); p.className='fbsum';
@@ -1033,8 +1336,8 @@
     mine.slice().sort(function(a,b){return a.seconds-b.seconds;}).forEach(function(t){
       var r=document.createElement('div'); r.className='row'+(c.hasOwnProperty(t.review)?' v-'+t.review.split(' ')[0]+(t.readAt?'':' unread'):'');
       var tm=document.createElement('span'); tm.className='time'; tm.textContent=fmt(t.seconds);
-      tm.style.cursor='pointer'; tm.onclick=function(){ if(player&&ready) player.seekTo(t.seconds,true); };
-      var tx=document.createElement('span'); tx.textContent=tagLabel(t.tag);
+      tm.style.cursor='pointer'; tm.onclick=function(){ playClip(t); }; tm.title='Play my clip';
+      var tx=document.createElement('span'); tx.textContent=tagLabel(t.tag)+(t.sure?' · '+t.sure:'');
       var st=document.createElement('span'); st.className='st';
       if(t.status==='saved'){ st.className+=' ok'; st.textContent='\u2713 sent'; }
       else if(t.status==='failed'){ st.className+=' err'; var rb=document.createElement('button'); rb.textContent='Retry';

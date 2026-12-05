@@ -36,13 +36,11 @@
   .video .ratio{position:relative;width:100%;padding-top:56.25%}
   .video .ratio > div,.video .ratio iframe{position:absolute;inset:0;width:100%;height:100%}
   .vbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line)}
-  /* locked player for players: a shield stops taps reaching YouTube, our own controls replace YouTube's */
+  /* players get YouTube's normal controls (quality, speed, captions) with a moving watermark of their name on top */
   .shield,.wm{display:none}
-  .video.locked .shield{display:block;position:absolute;inset:0;z-index:2;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .video.locked .wm{display:block;position:absolute;z-index:3;pointer-events:none;color:rgba(255,255,255,.38);font-weight:700;font-size:13px;
     text-shadow:0 0 3px rgba(0,0,0,.7);white-space:nowrap;transition:top .8s,left .8s;user-select:none}
   .pbar{display:none;align-items:center;gap:8px;padding:6px 12px 8px;background:var(--card);border-bottom:1px solid var(--line)}
-  .video.locked .pbar{display:flex}
   .pbar input[type=range]{flex:1;accent-color:#34c79a;height:28px}
   .pbar select{width:auto;padding:6px 8px;font-size:14px}
   .pbar button{flex:0 0 auto;min-width:46px}
@@ -424,9 +422,9 @@
   });
 
   /* ---- YouTube ----
-   * Players get a locked player: no YouTube controls, a transparent shield over the video (so the title,
-   * logo and "Watch on YouTube" can't be tapped), our own controls, and a moving watermark with their name.
-   * Coaches (admins) get the normal YouTube player. */
+   * Everyone gets YouTube's normal controls, so players can choose the quality themselves.
+   * Players also get a moving watermark with their name and the date over the video (YouTube's own
+   * full screen is off so the watermark always stays visible; our Watch button gives full screen). */
   var lockedMode = null, apiLoaded = false;
   function wantLocked(){ return !(auth && isAdmin(auth.player)); }
   function makePlayer(at){
@@ -435,8 +433,7 @@
     ready = false;
     player = new YT.Player('yt', {
       videoId: match ? match.videoId : '',
-      playerVars: lockedMode ? { playsinline:1, rel:0, modestbranding:1, fs:0, controls:0, disablekb:1, iv_load_policy:3 }
-                             : { playsinline:1, rel:0, modestbranding:1, fs:0, controls:1 },
+      playerVars: { playsinline:1, rel:0, modestbranding:1, fs:0, controls:1, iv_load_policy:3 },
       events: { onReady:function(){ ready=true; if(at) { try{ player.seekTo(at, true); player.pauseVideo(); }catch(e){} } } }
     });
   }

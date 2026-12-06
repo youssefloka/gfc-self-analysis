@@ -138,6 +138,9 @@
   canvas.draw{position:absolute;inset:0;width:100%;height:100%;z-index:4;display:none;touch-action:none}
   canvas.draw.on{display:block}
   canvas.draw.view{pointer-events:none}
+  /* clean picture while a drawing is open: YouTube's top bar and bottom bar sit outside the box */
+  .video.drawing .ratio{overflow:hidden}
+  .video.drawing .ratio iframe,.video.drawing .ratio > #yt{top:calc(-1 * max(80px, 30%));bottom:auto;height:calc(100% + 2 * max(80px, 30%));pointer-events:none}
   .dtools{display:none;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;background:#2a2210;border-bottom:1px solid var(--line);font-size:12px}
   .dtools.on{display:flex}
   .dtools button{padding:6px 10px;font-size:13px;border-radius:999px}
@@ -591,17 +594,49 @@
    * Everyone gets YouTube's normal controls, so players can choose the quality themselves.
    * Players also get a moving watermark with their name and the date over the video (YouTube's own
    * full screen is off so the watermark always stays visible; our Watch button gives full screen). */
-  var lockedMode = null, apiLoaded = false;
+  /* While a coach drawing is open the player is rebuilt without YouTube's controls ("clean" mode) and
+   * the iframe is made taller than the box, so YouTube's title, channel, logo and control bar fall outside
+   * the picture. When the drawing closes the normal player comes back at the same moment. */
+  var lockedMode = null, apiLoaded = false, cleanMode = false, playerClean = false, settling = false;
   function wantLocked(){ return !(auth && isAdmin(auth.player)); }
-  function makePlayer(at){
-    lockedMode = wantLocked();
+  // at: seconds to open on (or a function giving them); keep: {play, muted, vol} carried over from the old player
+  function makePlayer(at, keep){
+    lockedMode = wantLocked(); playerClean = cleanMode;
     document.querySelector('.video').classList.toggle('locked', lockedMode);
     ready = false;
-    player = new YT.Player('yt', {
+    var frozen = false, target = function(){ return typeof at==='function' ? at() : at; };
+    settling = !!target() && !(keep && keep.play);
+    var p = player = new YT.Player('yt', {
       videoId: match ? match.videoId : '',
-      playerVars: { playsinline:1, rel:0, modestbranding:1, fs:0, controls:1, iv_load_policy:3 },
-      events: { onReady:function(){ ready=true; if(at) { try{ player.seekTo(at, true); player.pauseVideo(); }catch(e){} } } }
+      playerVars: playerClean ? { playsinline:1, rel:0, modestbranding:1, fs:0, controls:0, disablekb:1, iv_load_policy:3 }
+                              : { playsinline:1, rel:0, modestbranding:1, fs:0, controls:1, iv_load_policy:3 },
+      events: {
+        onReady:function(){ ready=true; var t=target();
+          if(!t) return;
+          if(keep && keep.play){ try{ if(keep.muted) p.mute(); p.seekTo(t, true); p.playVideo(); }catch(e){} return; }
+          // a fresh player shows black until it has played once: play muted, then stop on the frame
+          try{ p.mute(); p.seekTo(t, true); p.playVideo(); }catch(e){} },
+        onStateChange:function(e){
+          if(frozen || e.data!==1 || (keep && keep.play)) return;
+          if(!target()) return;
+          frozen = true; settling = false;
+          try{ p.pauseVideo(); p.seekTo(target(), true); if(!(keep && keep.muted)) p.unMute(); if(keep && keep.vol) p.setVolume(keep.vol); }catch(x){}
+        }
+      }
     });
+  }
+  function rebuildPlayer(at, keep){
+    try{ player.destroy(); }catch(e){}
+    var box=document.querySelector('.video .ratio'), d=document.createElement('div'); d.id='yt';
+    var old=$('yt'); if(old) old.remove(); box.insertBefore(d, box.firstChild);
+    makePlayer(at, keep);
+  }
+  function oldState(){ var k={play:false, muted:false, vol:0}; try{ k.play=playing(); k.muted=player.isMuted(); k.vol=player.getVolume(); }catch(e){} return k; }
+  function setClean(on, at){
+    cleanMode = on; document.querySelector('.video').classList.toggle('drawing', on);
+    if(!player || !apiLoaded || playerClean===on) return false;
+    var k=oldState(); if(on) k.play=false;
+    rebuildPlayer(at, k); return true;
   }
   function loadYT(){
     if(apiLoaded) return; apiLoaded = true;
@@ -611,11 +646,7 @@
   function checkLock(){
     if(lockedMode && auth && $('wm1').textContent.indexOf(auth.player)<0) moveWM();
     if(!player || lockedMode === null || wantLocked() === lockedMode) return;
-    var at = now();
-    try{ player.destroy(); }catch(e){}
-    var box=document.querySelector('.video .ratio'), d=document.createElement('div'); d.id='yt';
-    var old=$('yt'); if(old) old.remove(); box.insertBefore(d, box.firstChild);
-    makePlayer(at);
+    var k=oldState(); rebuildPlayer(now(), k);
   }
   setInterval(checkLock, 1000);
   function playing(){ try{ return player.getPlayerState()===1; }catch(e){ return false; } }
@@ -1562,13 +1593,14 @@
   }
   function openDrawing(mode, d, done, ctx){
     DR.ctx=ctx||null; DR.mode=mode; DR.d={t:d.t, s:(d.s||[]).slice()}; DR.done=done||null; DR.tool='arrow'; DR.sel=-1; DR.drag=null; DR.hist=[]; DR.txt=''; DR.retext=null;
-    if(player && ready){ try{ player.seekTo(d.t, true); player.pauseVideo(); }catch(e){} }
     clipStop=null;
+    if(!setClean(true, function(){ return DR.d ? DR.d.t : d.t; }) && player && ready){ try{ player.seekTo(d.t, true); player.pauseVideo(); }catch(e){} }
     var c=drawCanvas(); c.classList.add('on'); c.classList.toggle('view', mode==='view');
     drawTools(); setTimeout(function(){ paintDrawing(DR.d.s); }, 60);
     var v=document.querySelector('.video'); if(v && v.getBoundingClientRect().top < -10){ var w=document.querySelector('.wrap'); if(w && w.scrollHeight>w.clientHeight) w.scrollTo({top:0,behavior:'smooth'}); else window.scrollTo({top:0,behavior:'smooth'}); }
   }
-  function closeDrawing(){ DR.mode=null; DR.cur=null; DR.drag=null; DR.sel=-1; var c=drawCanvas(); c.classList.remove('on','view'); drawTools(); }
+  function closeDrawing(){ DR.mode=null; DR.cur=null; DR.drag=null; DR.sel=-1; var c=drawCanvas(); c.classList.remove('on','view'); drawTools();
+    var t=now(); setClean(false, t>0 ? t : (DR.d ? DR.d.t : 0)); }
   (function(){
     var c=drawCanvas();
     function pos(e){ var r=c.getBoundingClientRect(); return { x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)), y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)), ar:r.width/r.height }; }
@@ -1618,7 +1650,7 @@
     }
     window.addEventListener('resize', function(){ if(DR.mode) paintDrawing(DR.d.s); });
     // the player's view closes by itself when the video plays again
-    setInterval(function(){ if(DR.mode==='view' && playing()) closeDrawing(); }, 400);
+    setInterval(function(){ if(DR.mode==='view' && !settling && playing()) closeDrawing(); }, 400);
   })();
   function parseDrawing(s){ try{ var d=JSON.parse(s); return (d && d.s && d.s.length) ? d : null; }catch(e){ return null; } }
 

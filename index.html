@@ -134,6 +134,67 @@
   .lb{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;padding:12px}
   .lb img{max-width:100%;max-height:100%;border-radius:8px}
   .empty{color:var(--muted);font-size:14px}
+  /* coach drawing on the video */
+  canvas.draw{position:absolute;inset:0;width:100%;height:100%;z-index:4;display:none;touch-action:none}
+  canvas.draw.on{display:block}
+  canvas.draw.view{pointer-events:none}
+  .dtools{display:none;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;background:#2a2210;border-bottom:1px solid var(--line);font-size:12px}
+  .dtools.on{display:flex}
+  .dtools button{padding:6px 10px;font-size:13px;border-radius:999px}
+  .dtools button.sel{background:#ffd400;color:#111;border-color:#ffd400}
+  .dtools .dl{color:#ffd400;font-weight:700;margin-right:4px}
+  /* voice notes, replies */
+  .vrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+  .vrow button{padding:6px 10px;font-size:13px;border-radius:999px}
+  .vrow audio{height:34px;max-width:100%}
+  .rec{color:#e5484d;font-weight:700;font-size:13px}
+  .thr{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px;font-size:13px}
+  .msg{margin:4px 0;padding:6px 9px;border-radius:10px;background:#232327;max-width:92%}
+  .msg.me{background:#16352a;margin-left:auto}
+  .msg .mh{font-size:11px;color:var(--muted);margin-bottom:2px}
+  .msg .nw{background:#e8a23b;color:#2b1a00;font-weight:800;font-size:10px;padding:0 6px;border-radius:999px;margin-left:4px}
+  .thr .send{display:flex;gap:6px;margin-top:6px}
+  .thr .send textarea{min-height:38px;font-size:14px;padding:8px;flex:1}
+  .thr .send button{padding:6px 12px;font-size:13px}
+  .fb .vrow,.fb .thr{padding-left:0}
+  /* mission, feed, playlists, season */
+  .mission{display:none;margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#1d1a35;border:1px solid #5b4fd0;font-size:14px}
+  .mission b{color:#b9b0ff}
+  .tag.shout{grid-column:1/-1;background:#2b2b31;border:1px dashed #8a8a93;min-height:46px}
+  .box2{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px}
+  .box2 h4{margin:0 0 8px;font-size:14px}
+  .fitem{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);font-size:13px;cursor:pointer}
+  .fitem:first-of-type{border-top:none}
+  .fitem.me{background:rgba(52,199,154,.08)}
+  .fitem .ft{font-variant-numeric:tabular-nums;color:var(--mint);font-weight:700;min-width:46px}
+  .fitem.hid{opacity:.45}
+  .fitem button{margin-left:auto;padding:3px 9px;font-size:12px}
+  .pl{border-top:1px solid var(--line);padding:8px 0}
+  .pl:first-of-type{border-top:none}
+  .pl .ph{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px}
+  .pl .ph button{margin-left:auto;padding:5px 12px;font-size:13px;background:var(--mint);color:#06281d;border:none;font-weight:700}
+  .pl .it{display:flex;gap:8px;font-size:12px;padding:3px 0;color:var(--muted);cursor:pointer}
+  .pl .it.now{color:var(--text);font-weight:700}
+  .pl .it button{margin-left:auto;padding:1px 8px;font-size:11px}
+  .ovl{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center}
+  .ovl.open{display:flex}
+  .ovl .box{width:100%;max-width:760px;max-height:92vh;overflow:auto;background:var(--card);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+  .ovl .head{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-weight:700}
+  .ovl .head button{margin-left:auto}
+  .rings{display:flex;gap:10px;justify-content:space-around;flex-wrap:wrap;margin:6px 0 12px}
+  .ring{text-align:center;font-size:12px;color:var(--muted);width:100px}
+  .ring b{display:block;color:var(--text);font-size:13px}
+  .twrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table.st{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+  table.st th,table.st td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+  table.st th{color:var(--muted);font-weight:600}
+  table.st td:first-child,table.st th:first-child{text-align:left;white-space:normal}
+  table.st tr.cl{cursor:pointer}
+  .good{color:#34c79a} .warn{color:#e8a23b} .bad{color:#e5484d}
+  .plpick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .plpick select,.plpick input{width:auto;flex:1;min-width:120px;padding:6px 8px;font-size:13px}
+  .plpick input{color:var(--text);background:#111113;border:1px solid var(--line);border-radius:10px}
+  .plpick button{padding:6px 10px;font-size:13px}
   /* quick-pick answers */
   .qgrp{font-size:11px;color:var(--muted);margin:8px 0 5px;font-weight:700;letter-spacing:.03em}
   .qhint{font-weight:400;font-size:12px}
@@ -249,6 +310,7 @@
   <div class="gate" id="whoBox" style="display:none">
     <div class="who"><span id="whoName"></span>
       <button id="logout">Not me / Log out · <span class="ar">لست أنا / خروج</span></button></div>
+    <div style="margin-top:8px"><button id="seasonBtn" type="button" style="padding:6px 12px;font-size:13px">📈 My season · <span class="ar">موسمي</span></button></div>
     <div id="matchRow" style="margin-top:10px">
       <label class="l" for="matchSel">Match · <span class="ar">المباراة</span></label>
       <select id="matchSel"></select>
@@ -272,7 +334,8 @@
 
   <div class="layout">
     <div class="video">
-      <div class="ratio"><div id="yt"></div><div class="shield" id="shield"></div><div class="wm" id="wm1"></div><div class="wm" id="wm2"></div></div>
+      <div class="ratio"><div id="yt"></div><div class="shield" id="shield"></div><div class="wm" id="wm1"></div><div class="wm" id="wm2"></div><canvas class="draw" id="draw"></canvas></div>
+      <div class="dtools" id="dtools"></div>
       <div class="pbar">
         <button id="pp" aria-label="Play or pause">▶</button>
         <input type="range" id="seek" min="0" max="0" step="1" value="0" aria-label="Match timeline">
@@ -293,6 +356,7 @@
     </div>
 
     <div class="panel">
+      <div class="mission" id="mission"></div>
       <div class="tags disabled" id="tags">
         <button class="tag" data-tag="Won the ball">Won the ball<span class="ar">استخلصت الكرة</span></button>
         <button class="tag" data-tag="Lost the ball">Lost the ball<span class="ar">فقدت الكرة</span></button>
@@ -300,6 +364,7 @@
         <button class="tag" data-tag="Mistake">Mistake<span class="ar">خطأ</span></button>
         <button class="tag" data-tag="Pressing">Pressing<span class="ar">ضغط</span></button>
         <button class="tag" data-tag="Question for coach">Question for coach<span class="ar">سؤال للمدرب</span></button>
+        <button class="tag shout" type="button" data-shout="1">👏 Shout-out for a teammate<span class="ar">إشادة بزميل</span></button>
       </div>
       <div class="tags disabled" id="gkTags" style="display:none"></div>
       <p class="hint" id="hint">Choose your name and enter your 4-digit PIN. Then play the video and tap a button at the moment you see yourself. · <span class="ar">اختر اسمك وأدخل الرقم السري (4 أرقام)، ثم شغّل الفيديو واضغط على الزر في اللحظة التي ترى فيها نفسك.</span></p>
@@ -309,6 +374,8 @@
       <h3 id="myHead">My tags · <span class="ar">لحظاتي</span></h3>
       <div class="list" id="list"><div class="empty">No tags yet · <span class="ar">لا توجد لحظات بعد</span></div></div>
       <div id="doneBox" style="display:none"></div>
+      <div id="plBox" class="box2" style="display:none"></div>
+      <div id="feedBox" class="box2" style="display:none"></div>
     </div>
   </div>
 </div>
@@ -398,6 +465,29 @@
   </div>
 </div>
 
+<div class="sheet" id="shSheet" role="dialog" aria-modal="true">
+  <div class="box">
+    <div class="head"><span class="pill" id="shTime">0:00</span><span class="pill">👏 Shout-out · إشادة</span></div>
+    <div class="field">
+      <label class="l" for="shTo">Which teammate? <span class="req">*</span> · <span class="ar">أي زميل؟</span></label>
+      <select id="shTo"></select>
+    </div>
+    <div class="field">
+      <label class="l">What did he do well? <span class="req">*</span> · <span class="ar">ماذا فعل جيداً؟</span></label>
+      <div class="chips" id="shWhat"></div>
+    </div>
+    <div class="field">
+      <label class="l" for="shMsg">Message (optional, the whole team sees it) · <span class="ar">رسالة (اختياري، يراها كل الفريق)</span></label>
+      <textarea id="shMsg" rows="2" maxlength="140"></textarea>
+    </div>
+    <div class="actions">
+      <button class="cancel" id="shCancel">Cancel · <span class="ar">إلغاء</span></button>
+      <button class="save" id="shSave">Send · <span class="ar" style="color:#0b3d2c">إرسال</span></button>
+    </div>
+  </div>
+</div>
+<div class="ovl" id="seasonOvl"><div class="box" id="seasonBox"></div></div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -472,6 +562,7 @@
     $('list').innerHTML='<div class="empty">Loading… · جارٍ التحميل</div>';
     var want = m.name;
     if(isAdmin(auth.player)) loadAdminPlayers(); else refreshDone();
+    drawMission(); feed=[]; pls=[]; plQ=null; loadFeed(); loadPlaylists();
     call('getMyTags', {player:auth.player, token:auth.token, match:want}, function(r){
       if(!match || match.name!==want) return;
       if(r && r.ok){ mine = r.tags.map(function(t){ t.status='saved'; return t; })
@@ -613,12 +704,13 @@
     $('gkTags').style.display = (gk || coach) ? '' : 'none';
     $('gkHead').style.display = coach ? '' : 'none';
     $('tags').classList.remove('disabled'); $('gkTags').classList.remove('disabled'); $('hint').style.display='none';
-    render(); refreshDone();
+    render(); refreshDone(); drawMission(); loadFeed(); loadPlaylists();
     if(isAdmin(p)){ $('adminRow').style.display=''; loadAdminPlayers(); }
   }
   $('logout').onclick=function(){
     $('adminSel').value=''; showAdmin(false); $('adminRow').style.display='none';
     store('gfc_auth', null); auth=null; mine=[]; doneAt=null; render();
+    feed=[]; pls=[]; plQ=null; drawMission(); $('feedBox').style.display='none'; $('plBox').style.display='none';
     $('whoBox').style.display='none'; $('nameBox').style.display='';
     $('player').value=''; onPlayer();
   };
@@ -725,12 +817,13 @@
   var clipStop = null;
   function playClip(t){
     if(!player || !ready) return;
+    if(plQ && plQ.list.indexOf(t)<0){ plQ=null; if(typeof drawPlaylists==='function') drawPlaylists(); }
     var a = (t.clipStart!=null && !isNaN(t.clipStart)) ? +t.clipStart : Math.max(0, t.seconds-5);
     var e = (t.clipEnd!=null && !isNaN(t.clipEnd)) ? +t.clipEnd : t.seconds+5;
     try{ player.seekTo(a, true); player.playVideo(); }catch(x){}
     clipStop = e;
   }
-  setInterval(function(){ if(clipStop!=null && player && ready){ var n=now(); if(n>=clipStop){ clipStop=null; try{ player.pauseVideo(); }catch(x){} } } }, 200);
+  setInterval(function(){ if(clipStop!=null && player && ready){ var n=now(); if(n>=clipStop){ clipStop=null; try{ player.pauseVideo(); }catch(x){} if(typeof onClipEnd==='function') onClipEnd(); } } }, 200);
 
   /* ---- tagging ---- */
   function openTag(tag, gkDef){
@@ -756,9 +849,10 @@
       $('sheet').querySelector('.box').scrollTop = 0;
       if(qOnly) setTimeout(function(){ $('question').focus(); }, 50);
   }
-  Array.prototype.forEach.call(document.querySelectorAll('#tags .tag'), function(b){
+  Array.prototype.forEach.call(document.querySelectorAll('#tags .tag[data-tag]'), function(b){
     b.addEventListener('click', function(){ openTag(b.getAttribute('data-tag'), null); });
   });
+  document.querySelector('#tags .tag.shout').addEventListener('click', function(){ openShout(); });
 
   /* ---- goalkeepers: their own tag set ---- */
   var GK_TAGS = [
@@ -795,6 +889,9 @@
       b.addEventListener('click', function(){ openTag(d.tag, d); });
       box.appendChild(b);
     });
+    var sb = document.createElement('button'); sb.className = 'tag shout'; sb.type = 'button';
+    sb.innerHTML = '👏 Shout-out for a teammate<span class="ar">إشادة بزميل</span>';
+    sb.addEventListener('click', function(){ openShout(); }); box.appendChild(sb);
   })();
   function renderGkBox(d){
     var box = $('gkBox'); box.innerHTML = '';
@@ -912,9 +1009,9 @@
     call('adminView', {player:auth.player, token:auth.token, match:match?match.name:''}, function(r){
       if(!r || !r.ok) return;
       var sel=$('adminSel'), keep=sel.value;
-      sel.innerHTML='<option value="">— my own tagging —</option><option value="__team__">\u2605 Whole team timeline</option>';
+      sel.innerHTML='<option value="">— my own tagging —</option><option value="__dash__">\ud83d\udcca Coach dashboard</option><option value="__team__">\u2605 Whole team timeline</option>';
       var srt=function(a,b){ return b.count-a.count || a.name.localeCompare(b.name); };
-      var opt=function(p){ var o=document.createElement('option'); o.value=p.name; o.textContent=(p.finished?'\u2705 ':'')+p.name+' ('+p.count+(p.count?' · '+(p.reviewed||0)+' reviewed':'')+(p.reviewed?' · '+(p.read||0)+' read':'')+')'; return o; };
+      var opt=function(p){ var o=document.createElement('option'); o.value=p.name; o.textContent=(p.finished?'\u2705 ':'')+p.name+' ('+p.count+(p.count?' · '+(p.reviewed||0)+' reviewed':'')+(p.reviewed?' · '+(p.read||0)+' read':'')+')'+(p.replies?' \ud83d\udcac'+p.replies+' new':''); return o; };
       if(r.hasSquad){
         // squad for this match first, then everyone else
         var ins=r.players.filter(function(p){ return p.inSquad; }).sort(srt), outs=r.players.filter(function(p){ return !p.inSquad; }).sort(srt);
@@ -928,9 +1025,16 @@
   }
   function loadAdminTags(){
     var who=$('adminSel').value;
-    $('teamBox').style.display = who==='__team__' ? '' : 'none';
+    $('teamBox').style.display = (who==='__team__' || who==='__dash__') ? '' : 'none';
     if(!who){ showAdmin(false); return; }
     showAdmin(true); $('adminList').innerHTML='<div class="empty">Loading… · جارٍ التحميل</div>';
+    $('adminFilter').style.display = $('reviewFilter').style.display = who==='__dash__' ? 'none' : '';
+    if(who==='__dash__'){ $('teamBox').innerHTML='';
+      call('dashboard', {player:auth.player, token:auth.token, match:match?match.name:''}, function(r){
+        if($('adminSel').value!=='__dash__') return;
+        if(!r || !r.ok){ $('adminList').innerHTML='<div class="empty">Could not load.</div>'; return; }
+        renderDash(r); }, function(){ $('adminList').innerHTML='<div class="empty">Could not connect. Try again.</div>'; });
+      return; }
     if(who==='__team__') $('teamBox').innerHTML='';
     call('adminView', {player:auth.player, token:auth.token, match:match?match.name:'', target:who}, function(r){
       if($('adminSel').value!==who) return;
@@ -958,6 +1062,7 @@
   }
   function renderAdmin(){
     if($('adminSel').value==='__team__'){ renderTeam(); return; }
+    if($('adminSel').value==='__dash__') return;
     var L=$('adminList'), f=$('adminFilter').value, rf=$('reviewFilter').value; L.innerHTML='';
     var list=adminTags.filter(function(t){
       if(f && t.tag!==f) return false;
@@ -974,6 +1079,8 @@
       ' (✓ '+c.Correct+' · ~ '+c['Needs adjustment']+' · ✗ '+c.Wrong+') · tap a tag to watch its clip';
     L.appendChild(sum);
     var sum2=document.createElement('p'); sum2.className='asum asum2'; L.appendChild(sum2); readSummary();
+    var sb2=document.createElement('button'); sb2.type='button'; sb2.style.cssText='padding:5px 10px;font-size:12px;margin:0 0 8px'; sb2.textContent='📈 '+$('adminSel').value.split(' ')[0]+'\'s season';
+    (function(who){ sb2.addEventListener('click', function(){ openSeason(who); }); })($('adminSel').value); L.appendChild(sb2);
     if(!list.length){ var e=document.createElement('div'); e.className='empty'; e.textContent='No tags here.'; L.appendChild(e); return; }
     list.forEach(function(t){ L.appendChild(adminCard(t)); });
   }
@@ -983,7 +1090,7 @@
    * Team timeline (coaches, "Whole team timeline"): one row per player + a strip showing when many players tagged. */
   var tlMode = load('gfc_tlmode', 'tag');
   var VCOL = {'Correct':'#34c79a','Needs adjustment':'#e8a23b','Wrong':'#e5484d'};
-  function tlList(){ if(!auth) return null; var a=$('adminSel').value; if(a==='__team__') return null; return a ? adminTags : mine; }
+  function tlList(){ if(!auth) return null; var a=$('adminSel').value; if(a==='__team__' || a==='__dash__') return null; return a ? adminTags : mine; }
   function vidDur(){ var d=0; try{ d=(player && ready) ? player.getDuration()||0 : 0; }catch(e){} return d; }
   function tlScale(list){ var d=vidDur(); if(!d){ (list||[]).forEach(function(t){ d=Math.max(d, (+t.clipEnd||t.seconds)+60); }); } return d||1; }
   function paintMark(t, el){
@@ -1162,6 +1269,12 @@
           loadAll(t, t.photos, function(bad){ pbx.innerHTML=''; t.photos.forEach(function(id){ if(t.photoCache && t.photoCache[id]) pbx.appendChild(thumb(t.photoCache[id])); }); if(bad){ pbx.appendChild(vbtn); vbtn.disabled=false; vbtn.textContent='Retry'; } }); });
         pbx.appendChild(vbtn); rv.appendChild(pbx);
       }
+      var dv=parseDrawing(t.drawing||''), xr=document.createElement('div'); xr.className='vrow';
+      if(dv){ var db0=document.createElement('button'); db0.type='button'; db0.textContent='✏️ Show drawing ('+fmt(dv.t)+')'; db0.addEventListener('click', function(){ openDrawing('view', dv); }); xr.appendChild(db0); }
+      if(t.voice){ var vb0=document.createElement('button'); vb0.type='button'; vb0.textContent='🔊 Voice note';
+        vb0.addEventListener('click', function(){ vb0.disabled=true; loadVoice(t, function(src){ var au=document.createElement('audio'); au.controls=true; au.src=src; xr.replaceChild(au, vb0); try{ au.play(); }catch(e){} }, function(){ vb0.disabled=false; }); }); xr.appendChild(vb0); }
+      if(xr.childNodes.length) rv.appendChild(xr);
+      if(t.thread && t.thread.length) rv.appendChild(threadBox(t, t.player||$('adminSel').value));
       if(t.review){ var rs2=document.createElement('div'); rs2.className='rdstat '+(t.readAt?'yes':'no'); rs2.textContent = t.readAt ? ('\ud83d\udc41 Player read it \u00b7 '+t.readAt) : 'Not read by the player yet'; rv.appendChild(rs2); }
       var vo=document.createElement('div'); vo.style.cssText='font-size:11px;color:var(--muted);margin-top:6px'; vo.textContent='View only'; rv.appendChild(vo);
       b.appendChild(rv);
@@ -1222,23 +1335,47 @@
     });
     ph.appendChild(fi); ph.appendChild(addB); ph.appendChild(viewB); rv.appendChild(ph); rv.appendChild(phs);
     phDraw();
+    // drawing on the paused frame
+    var dState=parseDrawing(t.drawing||''), dChanged=false, drw=document.createElement('div'); drw.className='vrow';
+    function changedNow(){ sv.disabled=false; st.textContent='not saved yet'; }
+    function dDraw(){
+      drw.innerHTML='';
+      var b1=document.createElement('button'); b1.type='button'; b1.textContent = dState ? '✏️ Edit drawing ('+fmt(dState.t)+')' : '✏️ Draw on the video';
+      b1.addEventListener('click', function(){ var base = dState ? dState : {t:Math.floor(now()), s:[]};
+        openDrawing('edit', base, function(d){ dState=d; dChanged=true; dDraw(); changedNow(); }); });
+      drw.appendChild(b1);
+      if(dState){
+        var b2=document.createElement('button'); b2.type='button'; b2.textContent='👁 Show'; b2.addEventListener('click', function(){ openDrawing('view', dState); }); drw.appendChild(b2);
+        var b3=document.createElement('button'); b3.type='button'; b3.textContent='🗑 Remove drawing'; b3.addEventListener('click', function(){ dState=null; dChanged=true; dDraw(); changedNow(); }); drw.appendChild(b3);
+      } else { var hn=document.createElement('span'); hn.className='tlleg'; hn.textContent='Pause at the moment first, then draw.'; drw.appendChild(hn); }
+    }
+    dDraw(); rv.appendChild(drw);
+    // voice note
+    var vData=null, vChanged=false;
+    rv.appendChild(voiceRecorder(t, function(d){ vData=d; vChanged=true; changedNow(); }));
     var rs=document.createElement('div'); rs.className='rs';
     var st=document.createElement('span'); st.textContent = t.review ? ('Reviewed: '+t.review+(t.by?' · '+t.by:'')) : 'Not reviewed';
     var sv=document.createElement('button'); sv.type='button'; sv.textContent='Save review'; sv.disabled=true;
     sv.addEventListener('click', function(){
       var newCount=plist.filter(function(x){ return x.data; }).length;
-      if(!pick && (nt.value.trim() || newCount)){ toast('Choose Correct, Needs adjustment or Wrong'); return; }
+      if(!pick && (nt.value.trim() || newCount || (dChanged && dState) || (vChanged && vData))){ toast('Choose Correct, Needs adjustment or Wrong'); return; }
       sv.disabled=true; st.textContent = newCount ? ('Saving (uploading '+newCount+' photo'+(newCount>1?'s':'')+')…') : 'Saving…';
       var arg={player:auth.player, token:auth.token, target:t.player||$('adminSel').value, row:t.row, seconds:t.seconds, verdict:pick, note:nt.value.trim()};
       if(phChanged) arg.photos=plist.map(function(x){ return x.id || x.data; });
+      if(dChanged) arg.drawing = dState ? JSON.stringify(dState) : '';
+      if(vChanged){ arg.voice = vData || ''; if(vData) st.textContent='Saving (uploading voice note)…'; }
       call('reviewTag', arg, function(r){
-        if(r && r.ok){ t.review=r.verdict; t.note=r.note; t.by=r.by; t.readAt=r.readAt||''; if(t._rdDraw) t._rdDraw(); t.photoCache=t.photoCache||{}; var ids=r.photos||[];
+        if(r && r.ok){ t.review=r.verdict; t.note=r.note; t.by=r.by; t.readAt=r.readAt||''; if(t._rdDraw) t._rdDraw();
+          t.drawing=r.drawing||''; dState=parseDrawing(t.drawing); dChanged=false; dDraw();
+          if(vChanged && !r.voiceError){ t.voice=r.voice; t.voiceCache = r.voice ? vData : null; vChanged=false; }
+          if(r.voiceError) setTimeout(function(){ st.textContent='Saved, but the voice note could not be stored (Google Drive permission needed — tell Youssef)'; }, 50); t.photoCache=t.photoCache||{}; var ids=r.photos||[];
           if(phChanged) ids.forEach(function(id, i){ if(plist[i] && plist[i].data) t.photoCache[id]=plist[i].data; });
           t.photos=ids; plist=ids.map(function(id){ return {id:id}; }); phChanged=false; phDraw(); mark();
           st.textContent = t.review ? ('Saved \u2713 · '+t.review+(ids.length?' · '+ids.length+' photo'+(ids.length>1?'s':''):'')) : 'Review cleared'; refreshSummary();
           if($('adminSel').value==='__team__'){ var keep=st.textContent; renderTeam(); var ns=document.querySelector('#adminList .rs span'); if(ns) ns.textContent=keep; } else drawTL(true); }
         else if(r && (r.reason==='photosize' || r.reason==='photo' || r.reason==='photocount')){ st.textContent='Photo problem (too large or more than 4) — try again'; sv.disabled=false; }
         else if(r && r.reason==='moved'){ st.textContent='This tag moved in the sheet — reload the player'; sv.disabled=false; }
+        else if(r && (r.reason==='voice' || r.reason==='drawing')){ st.textContent='Voice note or drawing could not be read — record / draw again'; sv.disabled=false; }
         else { st.textContent='Not saved — try again'; sv.disabled=false; }
       }, function(){ st.textContent='Not saved — check connection'; sv.disabled=false; });
     });
@@ -1250,6 +1387,8 @@
       rds.textContent = t.readAt ? ('\ud83d\udc41 Player read it · '+t.readAt) : 'Not read by the player yet';
     }
     rdDraw(); t._rdDraw=rdDraw;
+    rv.appendChild(threadBox(t, t.player||$('adminSel').value));
+    if((cfg.fullAdmins||[]).indexOf(auth.player)>=0) rv.appendChild(playlistPicker(t));
     b.appendChild(rv);
     return b;
   }
@@ -1263,6 +1402,348 @@
     var c={Correct:0,'Needs adjustment':0,Wrong:0}; adminTags.forEach(function(t){ if(c.hasOwnProperty(t.review)) c[t.review]++; });
     var done=c.Correct+c['Needs adjustment']+c.Wrong, p=document.querySelector('#adminList .asum');
     if(p) p.textContent=p.textContent.replace(/reviewed \d+\/\d+ \(.*?\)/, 'reviewed '+done+'/'+adminTags.length+' (\u2713 '+c.Correct+' · ~ '+c['Needs adjustment']+' · \u2717 '+c.Wrong+')');
+  }
+
+  /* ================= coach drawing on the video =================
+   * Coaches draw arrows / runs / a spotlight on the paused frame. Saved as shapes (0..1 coordinates)
+   * with the video time, so the player sees it at the same moment, on any screen size. */
+  var DR = { mode:null, d:null, tool:'arrow', cur:null, done:null };
+  function drawCanvas(){ return $('draw'); }
+  function sizeCanvas(){ var c=drawCanvas(), r=c.getBoundingClientRect(), k=window.devicePixelRatio||1;
+    var w=Math.max(1,Math.round(r.width*k)), h=Math.max(1,Math.round(r.height*k)); if(c.width!==w||c.height!==h){ c.width=w; c.height=h; } return {w:w,h:h,k:k}; }
+  function head(x, x1,y1,x2,y2,sz){ var a=Math.atan2(y2-y1,x2-x1); x.beginPath(); x.moveTo(x2,y2);
+    x.lineTo(x2-sz*Math.cos(a-0.45), y2-sz*Math.sin(a-0.45)); x.lineTo(x2-sz*Math.cos(a+0.45), y2-sz*Math.sin(a+0.45)); x.closePath(); x.fill(); }
+  function paintDrawing(shapes){
+    var c=drawCanvas(), z=sizeCanvas(), x=c.getContext('2d'), W=z.w, H=z.h, k=z.k;
+    x.clearRect(0,0,W,H);
+    var spots=shapes.filter(function(s){ return s.k==='spot'; });
+    if(spots.length){ x.save(); x.fillStyle='rgba(0,0,0,.55)'; x.fillRect(0,0,W,H); x.globalCompositeOperation='destination-out';
+      spots.forEach(function(s){ x.beginPath(); x.arc(s.x*W, s.y*H, s.r*W, 0, Math.PI*2); x.fill(); }); x.restore();
+      spots.forEach(function(s){ x.beginPath(); x.lineWidth=3*k; x.strokeStyle='#fff'; x.arc(s.x*W, s.y*H, s.r*W, 0, Math.PI*2); x.stroke(); }); }
+    shapes.forEach(function(s){
+      if(s.k!=='arrow' && s.k!=='run') return;
+      var col = s.k==='arrow' ? '#ffd400' : '#ffffff';
+      x.save(); x.strokeStyle=col; x.fillStyle=col; x.lineWidth=(s.k==='arrow'?5:4)*k; x.lineCap='round';
+      x.shadowColor='rgba(0,0,0,.7)'; x.shadowBlur=4*k;
+      if(s.k==='run') x.setLineDash([12*k, 9*k]);
+      var x1=s.x1*W, y1=s.y1*H, x2=s.x2*W, y2=s.y2*H, a=Math.atan2(y2-y1,x2-x1), sz=18*k;
+      x.beginPath(); x.moveTo(x1,y1); x.lineTo(x2-sz*0.7*Math.cos(a), y2-sz*0.7*Math.sin(a)); x.stroke();
+      x.setLineDash([]); head(x, x1,y1,x2,y2,sz); x.restore();
+    });
+  }
+  function drawTools(){
+    var T=$('dtools'); T.innerHTML=''; T.classList.toggle('on', !!DR.mode);
+    if(!DR.mode) return;
+    var lb=document.createElement('span'); lb.className='dl';
+    lb.textContent = DR.mode==='edit' ? '✏️ Drawing at '+fmt(DR.d.t) : "✏️ Coach's drawing at "+fmt(DR.d.t)+' · رسم المدرب';
+    T.appendChild(lb);
+    function btn(txt, fn, sel){ var b=document.createElement('button'); b.type='button'; b.textContent=txt; if(sel) b.className='sel'; b.addEventListener('click', fn); T.appendChild(b); return b; }
+    if(DR.mode==='edit'){
+      [['arrow','➜ Pass / ball'],['run','⇢ Run'],['spot','◯ Spotlight']].forEach(function(o){ btn(o[1], function(){ DR.tool=o[0]; drawTools(); }, DR.tool===o[0]); });
+      btn('↶ Undo', function(){ DR.d.s.pop(); paintDrawing(DR.d.s); });
+      btn('🗑 Clear', function(){ DR.d.s=[]; paintDrawing(DR.d.s); });
+      btn('✓ Done', function(){ var cb=DR.done, d=DR.d; closeDrawing(); if(cb) cb(d.s.length ? d : null); });
+      btn('✕ Cancel', function(){ closeDrawing(); });
+    } else btn('✕ Close · إغلاق', closeDrawing);
+  }
+  function openDrawing(mode, d, done){
+    DR.mode=mode; DR.d={t:d.t, s:(d.s||[]).slice()}; DR.done=done||null; DR.tool='arrow';
+    if(player && ready){ try{ player.seekTo(d.t, true); player.pauseVideo(); }catch(e){} }
+    clipStop=null;
+    var c=drawCanvas(); c.classList.add('on'); c.classList.toggle('view', mode==='view');
+    drawTools(); setTimeout(function(){ paintDrawing(DR.d.s); }, 60);
+    var v=document.querySelector('.video'); if(v && v.getBoundingClientRect().top < -10){ var w=document.querySelector('.wrap'); if(w && w.scrollHeight>w.clientHeight) w.scrollTo({top:0,behavior:'smooth'}); else window.scrollTo({top:0,behavior:'smooth'}); }
+  }
+  function closeDrawing(){ DR.mode=null; DR.cur=null; var c=drawCanvas(); c.classList.remove('on','view'); drawTools(); }
+  (function(){
+    var c=drawCanvas();
+    function pos(e){ var r=c.getBoundingClientRect(); return { x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)), y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)), ar:r.width/r.height }; }
+    c.addEventListener('pointerdown', function(e){ if(DR.mode!=='edit') return; e.preventDefault(); try{ c.setPointerCapture(e.pointerId); }catch(x){} var p=pos(e); DR.cur={x0:p.x,y0:p.y,x:p.x,y:p.y,ar:p.ar}; });
+    c.addEventListener('pointermove', function(e){ if(DR.mode!=='edit' || !DR.cur) return; var p=pos(e); DR.cur.x=p.x; DR.cur.y=p.y; paintDrawing(DR.d.s.concat([shapeOf(DR.cur)])); });
+    function end(e){ if(DR.mode!=='edit' || !DR.cur) return; var s=shapeOf(DR.cur), cur=DR.cur; DR.cur=null;
+      var len=Math.hypot((cur.x-cur.x0)*cur.ar, cur.y-cur.y0);
+      if(s.k==='spot' || len>0.02){ if(DR.d.s.length<30) DR.d.s.push(s); }
+      paintDrawing(DR.d.s); }
+    c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+    function shapeOf(u){
+      if(DR.tool==='spot'){ var r=Math.max(0.03, Math.hypot(u.x-u.x0, (u.y-u.y0)/u.ar)); return {k:'spot', x:u.x0, y:u.y0, r:Math.min(0.5,r)}; }
+      return {k:DR.tool, x1:u.x0, y1:u.y0, x2:u.x, y2:u.y};
+    }
+    window.addEventListener('resize', function(){ if(DR.mode) paintDrawing(DR.d.s); });
+    // the player's view closes by itself when the video plays again
+    setInterval(function(){ if(DR.mode==='view' && playing()) closeDrawing(); }, 400);
+  })();
+  function parseDrawing(s){ try{ var d=JSON.parse(s); return (d && d.s && d.s.length) ? d : null; }catch(e){ return null; } }
+
+  /* ================= voice notes ================= */
+  function pickMime(){ var o=['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'];
+    for(var i=0;i<o.length;i++){ try{ if(window.MediaRecorder && MediaRecorder.isTypeSupported(o[i])) return o[i]; }catch(e){} } return ''; }
+  /* a recorder UI for one admin card. onChange(dataUrlOr'') when a note is recorded or removed. */
+  function voiceRecorder(t, onChange){
+    var box=document.createElement('div'); box.className='vrow';
+    var state = t.voice ? 'saved' : 'none', rec=null, chunks=[], timer=null, started=0, url=null;
+    function draw(){
+      box.innerHTML='';
+      if(state==='rec'){
+        var r=document.createElement('span'); r.className='rec'; r.textContent='● Recording '+fmt((Date.now()-started)/1000)+' (max 1:30)'; box.appendChild(r);
+        var st=document.createElement('button'); st.type='button'; st.textContent='■ Stop'; st.addEventListener('click', stop); box.appendChild(st); return;
+      }
+      if(state==='new' || state==='saved'){
+        if(state==='new'){ var au=document.createElement('audio'); au.controls=true; au.src=url; box.appendChild(au); }
+        else { var pb=document.createElement('button'); pb.type='button'; pb.textContent='🔊 Play voice note';
+          pb.addEventListener('click', function(){ pb.disabled=true; pb.textContent='Loading…'; loadVoice(t, function(src){ pb.remove(); var a2=document.createElement('audio'); a2.controls=true; a2.src=src; box.insertBefore(a2, box.firstChild); try{ a2.play(); }catch(e){} }, function(){ pb.disabled=false; pb.textContent='🔊 Retry'; }); });
+          box.appendChild(pb); }
+        var del=document.createElement('button'); del.type='button'; del.textContent='🗑 Remove voice note';
+        del.addEventListener('click', function(){ state='none'; url=null; onChange(''); draw(); }); box.appendChild(del);
+        if(state==='new'){ var rr=document.createElement('button'); rr.type='button'; rr.textContent='🎙 Record again'; rr.addEventListener('click', start); box.appendChild(rr); }
+        return;
+      }
+      var b=document.createElement('button'); b.type='button'; b.textContent='🎙 Record voice note'; b.addEventListener('click', start); box.appendChild(b);
+    }
+    function start(){
+      if(!navigator.mediaDevices || !window.MediaRecorder){ toast('This browser cannot record. Try Chrome or Safari.'); return; }
+      navigator.mediaDevices.getUserMedia({audio:true}).then(function(ms){
+        var mt=pickMime(); chunks=[];
+        try{ rec = new MediaRecorder(ms, mt ? {mimeType:mt, audioBitsPerSecond:32000} : {audioBitsPerSecond:32000}); }catch(e){ rec = new MediaRecorder(ms); }
+        rec.ondataavailable=function(ev){ if(ev.data && ev.data.size) chunks.push(ev.data); };
+        rec.onstop=function(){ ms.getTracks().forEach(function(k){ k.stop(); }); clearInterval(timer);
+          var blob=new Blob(chunks, {type: (rec.mimeType||mt||'audio/webm')}); url=URL.createObjectURL(blob);
+          var fr=new FileReader(); fr.onload=function(){ var d=String(fr.result).replace(/^data:audio\/([a-z0-9-]+)(;[^,]*)?;base64,/, function(m0, ty, ex){ var c=/codecs=([a-z0-9.]+)/.exec(ex||''); return 'data:audio/'+ty+(c?';codecs='+c[1]:'')+';base64,'; });
+            if(d.length>1400000){ toast('Voice note too long — keep it under 1:30'); state='none'; draw(); return; }
+            state='new'; onChange(d); draw(); }; fr.readAsDataURL(blob); };
+        rec.start(); started=Date.now(); state='rec'; draw();
+        timer=setInterval(function(){ if(Date.now()-started>=90000) stop(); else draw(); }, 500);
+      }, function(){ toast('Microphone blocked. Allow the microphone for this page and try again.'); });
+    }
+    function stop(){ try{ if(rec && rec.state!=='inactive') rec.stop(); }catch(e){} }
+    draw();
+    return box;
+  }
+  function loadVoice(t, ok, fail){
+    if(t.voiceCache){ ok(t.voiceCache); return; }
+    call('getVoice', {player:auth.player, token:auth.token, row:t.row}, function(r){ if(r && r.ok){ t.voiceCache=r.voice; ok(r.voice); } else fail(); }, fail);
+  }
+
+  /* ================= replies (player <-> coach on one tag) ================= */
+  function threadBox(t, owner){
+    var me=auth.player, box=document.createElement('div'); box.className='thr';
+    function other(m){ return (me===owner) ? (m.from!==owner) : (m.from===owner); }
+    function draw(){
+      box.innerHTML='';
+      var th=t.thread||[];
+      th.forEach(function(m){
+        var d=document.createElement('div'); d.className='msg'+(m.from===me?' me':'');
+        var h=document.createElement('div'); h.className='mh';
+        h.textContent=(m.from===me?'Me · أنا':m.from)+' · '+m.at+(m.from===me ? (m.seen?' · ✓ Seen '+m.seen:' · Sent') : '');
+        if(other(m) && !m.seen){ var nw=document.createElement('span'); nw.className='nw'; nw.textContent='NEW'; h.appendChild(nw); }
+        d.appendChild(h); var tx=document.createElement('div'); tx.textContent=m.text; d.appendChild(tx); box.appendChild(d);
+      });
+      var unseen=th.filter(function(m){ return other(m) && !m.seen; }).length;
+      if(unseen){ var sb=document.createElement('button'); sb.type='button'; sb.style.cssText='padding:4px 10px;font-size:12px';
+        sb.textContent='✓ Seen · شوهد'; sb.addEventListener('click', function(){ sb.disabled=true; seen(); }); box.appendChild(sb); }
+      if(auth && isViewer(auth.player)) return;
+      var sd=document.createElement('div'); sd.className='send';
+      var ta=document.createElement('textarea'); ta.maxLength=500; ta.placeholder = me===owner ? 'Reply to the coach · رد على المدرب' : 'Reply to '+owner.split(' ')[0];
+      var go=document.createElement('button'); go.type='button'; go.textContent='Send';
+      go.addEventListener('click', function(){ var v=ta.value.trim(); if(!v) return; go.disabled=true;
+        call('addReply', {player:me, token:auth.token, row:t.row, seconds:t.seconds, text:v}, function(r){
+          if(r && r.ok){ t.thread=r.thread; if(unseen) seen(); else draw(); toast('Sent ✓ · تم الإرسال'); }
+          else { go.disabled=false; toast(r && r.reason==='moved' ? 'This tag moved — reload' : 'Not sent — try again'); } },
+          function(){ go.disabled=false; toast('Not sent — check connection'); }); });
+      sd.appendChild(ta); sd.appendChild(go); box.appendChild(sd);
+    }
+    function seen(){ call('markSeen', {player:me, token:auth.token, row:t.row, seconds:t.seconds}, function(r){ if(r && r.ok){ t.thread=r.thread; draw(); } }, function(){}); }
+    t._seen = seen;
+    draw();
+    return box;
+  }
+
+  /* ================= weekly mission ================= */
+  function drawMission(){ var M=$('mission'); if(auth && match && match.mission){ M.innerHTML='🎯 <b>Mission for this match:</b> '+esc(match.mission); M.style.display='block'; } else M.style.display='none'; }
+
+  /* ================= teammate shout-outs + team feed ================= */
+  var SHOUTS=[['Great pass','تمريرة رائعة'],['Great run','تحرك رائع'],['Won the ball','افتك الكرة'],['Great pressing','ضغط رائع'],['Great save','تصدٍّ رائع'],['Great talk / organising','تواصل / تنظيم رائع'],['Great goal / assist','هدف / صناعة رائعة'],['Great effort','مجهود رائع']];
+  var shPending=null;
+  function openShout(){
+    if(!auth){ toast('Log in first · سجّل الدخول أولاً'); return; }
+    if(player && ready){ try{ player.pauseVideo(); }catch(e){} }
+    shPending={seconds:Math.floor(now())}; $('shTime').textContent=fmt(shPending.seconds);
+    var sel=$('shTo'); sel.innerHTML='<option value="">— choose · اختر —</option>';
+    (cfg.players||[]).filter(function(n){ return n!==auth.player && !/^Coach /.test(n); }).forEach(function(n){ var o=document.createElement('option'); o.value=n; o.textContent=n; sel.appendChild(o); });
+    var w=$('shWhat'); w.innerHTML='';
+    SHOUTS.forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.className='chip'; b.setAttribute('data-v',o[0]); b.innerHTML=esc(o[0])+'<span class="ar">'+esc(o[1])+'</span>';
+      b.addEventListener('click', function(){ Array.prototype.forEach.call(w.querySelectorAll('.chip'), function(x){ x.classList.remove('on'); }); b.classList.add('on'); }); w.appendChild(b); });
+    $('shMsg').value=''; $('shSheet').classList.add('open');
+  }
+  $('shCancel').onclick=function(){ $('shSheet').classList.remove('open'); shPending=null; };
+  $('shSave').onclick=function(){
+    var to=$('shTo').value, wh=chipsOn('shWhat');
+    if(!to){ toast('Choose the teammate · اختر الزميل'); return; }
+    if(!wh.length){ toast('Choose what he did well · اختر ماذا فعل'); return; }
+    $('shSave').disabled=true;
+    call('shoutout', {player:auth.player, token:auth.token, match:match?match.name:'', to:to, seconds:shPending.seconds, what:wh[0], message:$('shMsg').value.trim()}, function(r){
+      $('shSave').disabled=false;
+      if(r && r.ok){ $('shSheet').classList.remove('open'); shPending=null; toast('Shout-out sent 👏 · تم الإرسال'); loadFeed(); if(player&&ready){ try{ player.playVideo(); }catch(e){} } }
+      else toast('Not sent — try again · حاول مرة أخرى');
+    }, function(){ $('shSave').disabled=false; toast('Not sent — check connection'); });
+  };
+  var feed=[];
+  function loadFeed(){
+    if(!auth || !match){ $('feedBox').style.display='none'; return; }
+    var want=match.name;
+    call('teamFeed', {player:auth.player, token:auth.token, match:want}, function(r){ if(!match || match.name!==want || !r || !r.ok) return; feed=r.feed; drawFeed(); }, function(){});
+  }
+  function drawFeed(){
+    var B=$('feedBox'); B.innerHTML='';
+    if(!auth || !match){ B.style.display='none'; return; }
+    B.style.display='';
+    var mineN=feed.filter(function(f){ return f.to===auth.player && !f.hidden; }).length;
+    var h=document.createElement('h4'); h.textContent='👏 Team feed · لوحة الفريق'+(mineN?' — '+mineN+' for you!':''); B.appendChild(h);
+    if(!feed.length){ var e=document.createElement('div'); e.className='empty'; e.textContent='No shout-outs yet. Saw a teammate do something great? Tap "👏 Shout-out" at that moment. · لا توجد إشادات بعد'; B.appendChild(e); return; }
+    feed.slice().sort(function(a,b){ return a.seconds-b.seconds; }).forEach(function(f){
+      var d=document.createElement('div'); d.className='fitem'+(f.to===auth.player?' me':'')+(f.hidden?' hid':'');
+      var tm=document.createElement('span'); tm.className='ft'; tm.textContent=fmt(f.seconds);
+      var tx=document.createElement('div'); tx.innerHTML='<b>'+esc(f.from.replace(/^Coach /,'Coach '))+'</b> → <b>'+esc(f.to)+'</b> · '+esc(f.what)+(f.message?'<br><span style="color:var(--muted)">“'+esc(f.message)+'”</span>':'');
+      d.appendChild(tm); d.appendChild(tx);
+      d.addEventListener('click', function(){ playClip({seconds:f.seconds, clipStart:Math.max(0,f.seconds-6), clipEnd:f.seconds+4}); });
+      if((cfg.fullAdmins||[]).indexOf(auth.player)>=0){
+        var hb=document.createElement('button'); hb.type='button'; hb.textContent=f.hidden?'Show':'Hide';
+        hb.addEventListener('click', function(e){ e.stopPropagation(); hb.disabled=true; call('hideShout', {player:auth.player, token:auth.token, row:f.row, hide:!f.hidden}, function(){ loadFeed(); }, function(){ hb.disabled=false; }); });
+        d.appendChild(hb);
+      }
+      B.appendChild(d);
+    });
+  }
+
+  /* ================= team playlists ================= */
+  var pls=[], plQ=null;  // plQ = {list, i, name}
+  function loadPlaylists(){
+    if(!auth || !match){ $('plBox').style.display='none'; return; }
+    var want=match.name;
+    call('playlists', {player:auth.player, token:auth.token, match:want}, function(r){ if(!match || match.name!==want || !r || !r.ok) return; pls=r.playlists; drawPlaylists(); }, function(){});
+  }
+  function canEditPl(){ return auth && (cfg.fullAdmins||[]).indexOf(auth.player)>=0; }
+  function drawPlaylists(){
+    var B=$('plBox'); B.innerHTML='';
+    if(!auth || !match || (!pls.length && !canEditPl())){ B.style.display='none'; return; }
+    B.style.display='';
+    var h=document.createElement('h4'); h.textContent='🎬 Team playlists · قوائم الفريق'; B.appendChild(h);
+    if(!pls.length){ var e=document.createElement('div'); e.className='empty'; e.textContent='No playlists yet. On any tag, use "🎬 Add to playlist".'; B.appendChild(e); return; }
+    pls.forEach(function(p){
+      var d=document.createElement('div'); d.className='pl';
+      var ph=document.createElement('div'); ph.className='ph'; ph.appendChild(document.createTextNode(p.name+' ('+p.items.length+')'));
+      var pb=document.createElement('button'); pb.type='button';
+      var on = plQ && plQ.name===p.name;
+      pb.textContent = on ? '■ Stop' : '▶ Play all';
+      pb.addEventListener('click', function(){ if(plQ && plQ.name===p.name){ plQ=null; clipStop=null; try{ player.pauseVideo(); }catch(x){} drawPlaylists(); } else playList(p, 0); });
+      ph.appendChild(pb); d.appendChild(ph);
+      p.items.forEach(function(it, i){
+        var r=document.createElement('div'); r.className='it'+(on && plQ.i===i ? ' now':'');
+        r.textContent=fmt(it.seconds)+' · '+it.player+' · '+tagLabel(it.tag);
+        r.addEventListener('click', function(){ playList(p, i); });
+        if(canEditPl()){ var x=document.createElement('button'); x.type='button'; x.textContent='✕'; x.title='Remove from playlist';
+          x.addEventListener('click', function(e){ e.stopPropagation(); x.disabled=true; call('playlistRemove', {player:auth.player, token:auth.token, match:match.name, name:p.name, row:it.row}, function(){ loadPlaylists(); }, function(){ x.disabled=false; }); });
+          r.appendChild(x); }
+        d.appendChild(r);
+      });
+      B.appendChild(d);
+    });
+  }
+  function playList(p, i){ if(i>=p.items.length){ plQ=null; drawPlaylists(); toast('Playlist finished · انتهت القائمة'); return; }
+    plQ={name:p.name, list:p.items, i:i, p:p}; playClip(p.items[i]); drawPlaylists(); }
+  function onClipEnd(){ if(plQ){ var q=plQ; setTimeout(function(){ if(plQ===q) playList(q.p, q.i+1); }, 700); } }
+  /* coaches: add a tag to a playlist (inside a review card) */
+  function playlistPicker(t, owner){
+    var w=document.createElement('div'); w.className='plpick';
+    var b=document.createElement('button'); b.type='button'; b.textContent='🎬 Add to playlist'; w.appendChild(b);
+    b.addEventListener('click', function(){
+      w.innerHTML='';
+      var sel=document.createElement('select'); sel.innerHTML='<option value="">— new playlist —</option>';
+      pls.forEach(function(p){ var o=document.createElement('option'); o.value=p.name; o.textContent=p.name; sel.appendChild(o); });
+      var inp=document.createElement('input'); inp.placeholder='New playlist name (e.g. Good pressing)'; inp.maxLength=60;
+      sel.addEventListener('change', function(){ inp.style.display = sel.value ? 'none' : ''; });
+      var ok=document.createElement('button'); ok.type='button'; ok.textContent='Add';
+      ok.addEventListener('click', function(){ var name=sel.value || inp.value.trim(); if(!name){ toast('Write a playlist name'); return; } ok.disabled=true;
+        call('playlistAdd', {player:auth.player, token:auth.token, match:match.name, name:name, row:t.row, seconds:t.seconds}, function(r){
+          if(r && r.ok){ toast(r.already ? 'Already in "'+name+'"' : 'Added to "'+name+'" ✓'); w.innerHTML=''; w.appendChild(b); loadPlaylists(); }
+          else { ok.disabled=false; toast('Not added — try again'); } }, function(){ ok.disabled=false; toast('Not added — check connection'); }); });
+      w.appendChild(sel); w.appendChild(inp); w.appendChild(ok);
+    });
+    return w;
+  }
+
+  /* ================= my season ================= */
+  function ring(pct, label, sub, col){
+    var r=34, c=2*Math.PI*r, p=(pct==null)?0:Math.max(0,Math.min(1,pct));
+    return '<div class="ring"><svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="'+r+'" fill="none" stroke="#2c2c30" stroke-width="9"/>'+
+      (p>0 ? '<circle cx="42" cy="42" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+(c*p).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 42 42)"/>' : '')+
+      '<text x="42" y="47" text-anchor="middle" fill="#f4f4f5" font-size="16" font-weight="700">'+(pct==null?'–':Math.round(p*100)+'%')+'</text></svg><b>'+esc(label)+'</b>'+esc(sub)+'</div>';
+  }
+  function openSeason(target){
+    var B=$('seasonBox'); $('seasonOvl').classList.add('open');
+    B.innerHTML='<div class="head">📈 Season · الموسم<button type="button" id="seasonX">✕</button></div><div class="empty">Loading… · جارٍ التحميل</div>';
+    $('seasonX').onclick=function(){ $('seasonOvl').classList.remove('open'); };
+    var arg={player:auth.player, token:auth.token}; if(target) arg.target=target;
+    call('mySeason', arg, function(r){
+      if(!r || !r.ok){ B.querySelector('.empty').textContent='Could not load.'; return; }
+      var ms=r.matches, played=ms.filter(function(m){ return m.tags; });
+      var cur = ms.filter(function(m){ return match && m.match===match.name; })[0] || played[played.length-1] || ms[ms.length-1];
+      var h='<div class="head">📈 '+esc(r.player)+' · season<button type="button" id="seasonX">✕</button></div>';
+      if(cur){
+        h+='<p class="asum" style="margin:0 0 4px">'+esc(cur.match)+(cur.finished?' · ✅ finished':'')+'</p>';
+        if(cur.mission) h+='<div class="mission" style="display:block">🎯 <b>Mission:</b> '+esc(cur.mission)+'</div>';
+        h+='<div class="rings">'+ring(cur.reviewed?cur.read/cur.reviewed:null,'Reviews read',' '+cur.read+'/'+cur.reviewed+' · قرأت','#4a90e2')+
+          ring(cur.reviewed?cur.correct/cur.reviewed:null,'Coach agreed',' '+cur.correct+'/'+cur.reviewed+' correct · صحيح','#34c79a')+
+          ring(cur.judged?cur.judgedMatch/cur.judged:null,'My judgement',' '+cur.judgedMatch+'/'+cur.judged+' matched the coach','#8e6cf0')+'</div>';
+        h+='<p class="tlleg" style="margin:-4px 0 10px">"My judgement": you said <b>Sure</b> and the coach said Correct, or you were <b>not sure / guessing</b> and the coach said it needs work.</p>';
+      }
+      // decision accuracy trend
+      var pts=played.map(function(m){ return {n:m.match, a:m.reviewed?m.correct/m.reviewed:null, j:m.judged?m.judgedMatch/m.judged:null}; });
+      if(pts.length>1){
+        var W=640, H=170, L=34, Rr=10, T=10, Bm=26, n=pts.length;
+        function X(i){ return L+(W-L-Rr)*(n>1?i/(n-1):0.5); } function Y(v){ return T+(H-T-Bm)*(1-v); }
+        var svg='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:640px;display:block">';
+        [0,.5,1].forEach(function(v){ svg+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#2c2c30"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" fill="#a1a1aa" font-size="11" text-anchor="end">'+(v*100)+'%</text>'; });
+        [['a','#34c79a'],['j','#8e6cf0']].forEach(function(s){
+          var d=''; pts.forEach(function(p,i){ if(p[s[0]]==null) return; d+=(d?'L':'M')+X(i).toFixed(1)+' '+Y(p[s[0]]).toFixed(1); });
+          if(d) svg+='<path d="'+d+'" fill="none" stroke="'+s[1]+'" stroke-width="2.5"/>';
+          pts.forEach(function(p,i){ if(p[s[0]]!=null) svg+='<circle cx="'+X(i)+'" cy="'+Y(p[s[0]])+'" r="4" fill="'+s[1]+'"/>'; });
+        });
+        pts.forEach(function(p,i){ var m=/^(M\d+)/.exec(p.n); svg+='<text x="'+X(i)+'" y="'+(H-8)+'" fill="#a1a1aa" font-size="11" text-anchor="middle">'+esc(m?m[1]:String(i+1))+'</text>'; });
+        svg+='</svg>';
+        h+='<h3 style="margin:6px 0">Trend · التطور</h3>'+svg+'<p class="tlleg"><i style="background:#34c79a"></i>Coach agreed (decision accuracy)<i style="background:#8e6cf0"></i>My judgement matched the coach</p>';
+      }
+      h+='<div class="twrap"><table class="st"><tr><th>Match</th><th>Tags</th><th>Done</th><th>Reviewed</th><th>✓ / ~ / ✗</th><th>Read</th><th>👏</th></tr>';
+      ms.slice().reverse().forEach(function(m){
+        h+='<tr><td>'+esc(m.match)+'</td><td>'+m.tags+'</td><td>'+(m.finished?'✅':'')+'</td><td>'+m.reviewed+'</td><td><span class="good">'+m.correct+'</span> / <span class="warn">'+m.needs+'</span> / <span class="bad">'+m.wrong+'</span></td><td>'+m.read+'/'+m.reviewed+'</td><td>'+(m.shouts||'')+'</td></tr>';
+      });
+      h+='</table></div>';
+      B.innerHTML=h; $('seasonX').onclick=function(){ $('seasonOvl').classList.remove('open'); };
+    }, function(){ B.querySelector('.empty').textContent='Could not connect.'; });
+  }
+  $('seasonBtn').addEventListener('click', function(){ if(auth) openSeason(null); });
+  $('seasonOvl').addEventListener('click', function(e){ if(e.target===$('seasonOvl')) $('seasonOvl').classList.remove('open'); });
+
+  /* ================= coach dashboard ================= */
+  function renderDash(r){
+    var B=$('teamBox'), L=$('adminList'); B.innerHTML=''; L.innerHTML='';
+    var P=r.players.slice().sort(function(a,b){ return (b.inSquad?1:0)-(a.inSquad?1:0) || a.name.localeCompare(b.name); });
+    var tags=0, rev=0, ont=0, fin=0, sq=0; P.forEach(function(p){ tags+=p.tags; rev+=p.reviewed; ont+=p.onTime; if(p.finished) fin++; if(p.inSquad) sq++; });
+    var pc=function(a,b){ return b ? Math.round(100*a/b)+'%' : '–'; };
+    var h='<p class="asum"><b style="color:var(--text)">📊 '+esc(r.match)+'</b></p>';
+    h+='<div class="rings">'+ring(r.hasSquad&&sq?fin/sq:(P.length?fin/P.length:null),'Players finished',' '+fin+'/'+(r.hasSquad?sq:P.length),'#34c79a')+
+       ring(tags?rev/tags:null,'Tags reviewed',' '+rev+'/'+tags,'#4a90e2')+
+       ring(r.deadline&&rev?ont/rev:null,'Reviewed on time',r.deadline?' deadline '+r.deadline.at:' no next match yet','#e8a23b')+'</div>';
+    if(r.deadline) h+='<p class="tlleg">Deadline = 24 h before the day of the next match ('+esc(r.deadline.next)+'). '+(r.deadline.passed?'<span class="bad">Deadline passed.</span>':'<span class="good">Still open.</span>')+'</p>';
+    if(r.coaches.length){ h+='<table class="st"><tr><th>Coach</th><th>Reviewed</th><th>On time</th></tr>';
+      r.coaches.forEach(function(c){ h+='<tr><td>'+esc(c.name)+'</td><td>'+c.reviewed+'</td><td>'+(r.deadline?c.onTime+' ('+pc(c.onTime,c.reviewed)+')':'–')+'</td></tr>'; }); h+='</table>'; }
+    h+='<div class="twrap"><table class="st" id="dashT"><tr><th>Player</th><th>Tags</th><th>Done</th><th>Reviewed</th><th>Read</th><th>Agreed</th><th title="Sure + Correct, or Not sure/Guessing + not correct">Judgement</th><th>💬</th></tr>';
+    P.forEach(function(p){
+      h+='<tr class="cl" data-p="'+esc(p.name)+'"'+(r.hasSquad&&!p.inSquad?' style="opacity:.55"':'')+'><td>'+esc(p.name)+'</td><td>'+p.tags+'</td><td>'+(p.finished?'✅':'')+'</td><td>'+p.reviewed+'/'+p.tags+'</td><td>'+p.read+'/'+p.reviewed+'</td><td>'+pc(p.correct,p.reviewed)+'</td><td>'+pc(p.judgedMatch,p.judged)+'</td><td>'+(p.newReplies?'<span class="warn">'+p.newReplies+' new</span>':'')+'</td></tr>';
+    });
+    h+='</table></div><p class="tlleg">Agreed = coach said Correct. Judgement = the player\'s "How sure" matched the coach (Sure + Correct, or Not sure / Guessing + not Correct). Tap a player to open his tags. Faded rows = not in this match\'s squad.</p>';
+    B.innerHTML=h;
+    Array.prototype.forEach.call(B.querySelectorAll('#dashT tr.cl'), function(tr){ tr.addEventListener('click', function(){ $('adminSel').value=tr.getAttribute('data-p'); loadAdminTags(); }); });
   }
 
   /* ---- list ---- */
@@ -1362,6 +1843,16 @@
               if(bad){ pb.disabled=false; pb.textContent='\ud83d\udcf7 retry'; } else pb.remove();
             }); });
           fb.appendChild(pb); })(t, fb); }
+        if(t.row && (t.drawing || t.voice)){ (function(t, fb){
+          var vr=document.createElement('div'); vr.className='vrow';
+          var d0=parseDrawing(t.drawing||'');
+          if(d0){ var db=document.createElement('button'); db.type='button'; db.textContent='✏️ Coach drawing · رسم المدرب'; db.addEventListener('click', function(){ openDrawing('view', d0); }); vr.appendChild(db); }
+          if(t.voice){ var vb=document.createElement('button'); vb.type='button'; vb.textContent='🔊 Coach voice note · رسالة صوتية';
+            vb.addEventListener('click', function(){ vb.disabled=true; vb.textContent='Loading…';
+              loadVoice(t, function(src){ var au=document.createElement('audio'); au.controls=true; au.src=src; vr.replaceChild(au, vb); try{ au.play(); }catch(e){} },
+                function(){ vb.disabled=false; vb.textContent='🔊 Retry'; }); }); vr.appendChild(vb); }
+          fb.appendChild(vr); })(t, fb); }
+        if(t.row) fb.appendChild(threadBox(t, auth.player));
         r.appendChild(fb);
         var rl=document.createElement('div'); rl.className='rdl';
         if(t.readAt){ var ok=document.createElement('span'); ok.className='ok'; ok.textContent='\u2713 Read · تمت القراءة'; rl.appendChild(ok); }
@@ -1369,7 +1860,7 @@
           var rb2=document.createElement('button'); rb2.type='button'; rb2.textContent='\u2713 I read it · قرأت';
           rb2.addEventListener('click', function(){ rb2.disabled=true; rb2.textContent='Saving…';
             call('markRead', {player:auth.player, token:auth.token, row:t.row, seconds:t.seconds}, function(x){
-              if(x && x.ok){ t.readAt=x.readAt; render(); }
+              if(x && x.ok){ t.readAt=x.readAt; var nu=(t.thread||[]).filter(function(m){ return m.from!==auth.player && !m.seen; }).length; render(); if(nu && t._seen) t._seen(); }
               else { rb2.disabled=false; rb2.textContent='Try again · حاول مرة أخرى'; }
             }, function(){ rb2.disabled=false; rb2.textContent='Try again · حاول مرة أخرى'; }); });
           rl.appendChild(rb2); })(t); }

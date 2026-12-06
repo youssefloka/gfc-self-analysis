@@ -143,6 +143,10 @@
   .dtools button{padding:6px 10px;font-size:13px;border-radius:999px}
   .dtools button.sel{background:#ffd400;color:#111;border-color:#ffd400}
   .dtools .dl{color:#ffd400;font-weight:700;margin-right:4px}
+  .dtools .dtxt{display:flex;gap:6px;flex-basis:100%;align-items:center}
+  .dtools .dtxt input{flex:1;min-width:0;padding:7px 10px;font-size:14px;border-radius:10px;border:1px solid #ffd400;background:#14110a;color:#fff}
+  .dtools .dtxt input.need{box-shadow:0 0 0 3px rgba(229,72,77,.7);border-color:#e5484d}
+  .dtools .dhint{color:#e8d9a0;font-size:12px}
   /* voice notes, replies */
   .vrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
   .vrow button{padding:6px 10px;font-size:13px;border-radius:999px}
@@ -1428,14 +1432,28 @@
   }
 
   /* ================= coach drawing on the video =================
-   * Coaches draw arrows / runs / a spotlight on the paused frame. Saved as shapes (0..1 coordinates)
-   * with the video time, so the player sees it at the same moment, on any screen size. */
-  var DR = { mode:null, d:null, tool:'arrow', cur:null, done:null };
+   * Coaches draw arrows / runs / zones / a spotlight and write text on the paused frame, and can move
+   * anything already drawn. Saved as shapes (0..1 coordinates) with the video time, so the player sees
+   * it at the same moment, on any screen size. */
+  var DR = { mode:null, d:null, tool:'arrow', cur:null, done:null, txt:'', sel:-1, drag:null, hist:[] };
+  var DR_MAX = 30, TXT_MAX = 40;
   function drawCanvas(){ return $('draw'); }
   function sizeCanvas(){ var c=drawCanvas(), r=c.getBoundingClientRect(), k=window.devicePixelRatio||1;
     var w=Math.max(1,Math.round(r.width*k)), h=Math.max(1,Math.round(r.height*k)); if(c.width!==w||c.height!==h){ c.width=w; c.height=h; } return {w:w,h:h,k:k}; }
   function head(x, x1,y1,x2,y2,sz){ var a=Math.atan2(y2-y1,x2-x1); x.beginPath(); x.moveTo(x2,y2);
     x.lineTo(x2-sz*Math.cos(a-0.45), y2-sz*Math.sin(a-0.45)); x.lineTo(x2-sz*Math.cos(a+0.45), y2-sz*Math.sin(a+0.45)); x.closePath(); x.fill(); }
+  // text label: (x,y) is its centre; the size follows the video width
+  function textFont(x, s, W, k){ var f=Math.max(13*k, Math.round(W*0.034)); x.font='700 '+f+'px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+    while(f>10*k && x.measureText(s.txt).width > W*0.9){ f-=1; x.font='700 '+f+'px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif'; } return f; }
+  function textBox(x, s, W, H, k){ var f=textFont(x, s, W, k), w=x.measureText(s.txt).width, p=f*0.45;
+    var bw=w+2*p, bh=f*1.5, bx=Math.max(0, Math.min(W-bw, s.x*W-bw/2)), by=Math.max(0, Math.min(H-bh, s.y*H-bh/2));
+    return { x:bx, y:by, w:bw, h:bh, f:f, p:p }; }
+  // a shape's box in pixels (used to pick it with the Move tool and to outline the picked one)
+  function shapeBox(x, s, W, H, k){
+    if(s.k==='text') return textBox(x, s, W, H, k);
+    if(s.k==='spot') return { x:s.x*W-s.r*W, y:s.y*H-s.r*W, w:2*s.r*W, h:2*s.r*W };
+    var x1=Math.min(s.x1,s.x2)*W, y1=Math.min(s.y1,s.y2)*H; return { x:x1, y:y1, w:Math.abs(s.x2-s.x1)*W, h:Math.abs(s.y2-s.y1)*H };
+  }
   function paintDrawing(shapes){
     var c=drawCanvas(), z=sizeCanvas(), x=c.getContext('2d'), W=z.w, H=z.h, k=z.k;
     x.clearRect(0,0,W,H);
@@ -1460,7 +1478,23 @@
       x.beginPath(); x.moveTo(x1,y1); x.lineTo(x2-sz*0.7*Math.cos(a), y2-sz*0.7*Math.sin(a)); x.stroke();
       x.setLineDash([]); head(x, x1,y1,x2,y2,sz); x.restore();
     });
+    // text on top of everything
+    shapes.forEach(function(s){
+      if(s.k!=='text') return;
+      var b=textBox(x, s, W, H, k), r=b.h*0.3;
+      x.save(); x.fillStyle='rgba(0,0,0,.72)'; x.beginPath();
+      x.moveTo(b.x+r,b.y); x.lineTo(b.x+b.w-r,b.y); x.quadraticCurveTo(b.x+b.w,b.y,b.x+b.w,b.y+r); x.lineTo(b.x+b.w,b.y+b.h-r); x.quadraticCurveTo(b.x+b.w,b.y+b.h,b.x+b.w-r,b.y+b.h);
+      x.lineTo(b.x+r,b.y+b.h); x.quadraticCurveTo(b.x,b.y+b.h,b.x,b.y+b.h-r); x.lineTo(b.x,b.y+r); x.quadraticCurveTo(b.x,b.y,b.x+r,b.y); x.closePath(); x.fill();
+      x.fillStyle='#ffd400'; x.fillRect(b.x, b.y+b.h*0.2, 3*k, b.h*0.6);
+      x.fillStyle='#fff'; x.textBaseline='middle'; x.textAlign='left'; x.fillText(s.txt, b.x+b.p, b.y+b.h/2+1*k); x.restore();
+    });
+    // the shape picked with the Move tool
+    if(DR.mode==='edit' && DR.sel>=0 && shapes[DR.sel] && shapes===DR.d.s){
+      var sb=shapeBox(x, shapes[DR.sel], W, H, k), m=8*k;
+      x.save(); x.strokeStyle='#ffd400'; x.lineWidth=2*k; x.setLineDash([6*k,5*k]); x.strokeRect(sb.x-m, sb.y-m, sb.w+2*m, sb.h+2*m); x.restore();
+    }
   }
+  function drSave(){ DR.hist.push(JSON.stringify(DR.d.s)); if(DR.hist.length>40) DR.hist.shift(); }
   function drawTools(){
     var T=$('dtools'); T.innerHTML=''; T.classList.toggle('on', !!DR.mode);
     if(!DR.mode) return;
@@ -1469,30 +1503,92 @@
     T.appendChild(lb);
     function btn(txt, fn, sel){ var b=document.createElement('button'); b.type='button'; b.textContent=txt; if(sel) b.className='sel'; b.addEventListener('click', fn); T.appendChild(b); return b; }
     if(DR.mode==='edit'){
-      [['arrow','➜ Pass / ball'],['run','⇢ Run'],['zone','▭ Zone / space'],['spot','◯ Spotlight']].forEach(function(o){ btn(o[1], function(){ DR.tool=o[0]; drawTools(); }, DR.tool===o[0]); });
-      btn('↶ Undo', function(){ DR.d.s.pop(); paintDrawing(DR.d.s); });
-      btn('🗑 Clear', function(){ DR.d.s=[]; paintDrawing(DR.d.s); });
+      [['arrow','➜ Pass / ball'],['run','⇢ Run'],['zone','▭ Zone / space'],['spot','◯ Spotlight'],['text','T Text'],['move','✋ Move']].forEach(function(o){
+        btn(o[1], function(){ if(DR.retext && o[0]!=='text'){ DR.d.s=JSON.parse(DR.hist.pop()); DR.retext=null; DR.txt=''; } DR.tool=o[0]; if(o[0]!=='move') DR.sel=-1; drawTools(); paintDrawing(DR.d.s); }, DR.tool===o[0]); });
+      btn('↶ Undo', function(){ if(DR.hist.length){ DR.d.s=JSON.parse(DR.hist.pop()); DR.sel=-1; drawTools(); paintDrawing(DR.d.s); } });
+      btn('🗑 Clear', function(){ if(DR.d.s.length){ drSave(); DR.d.s=[]; DR.sel=-1; drawTools(); paintDrawing(DR.d.s); } });
       btn('✓ Done', function(){ var cb=DR.done, d=DR.d; closeDrawing(); if(cb) cb(d.s.length ? d : null); });
       btn('✕ Cancel', function(){ closeDrawing(); });
+      if(DR.tool==='text'){
+        var row=document.createElement('div'); row.className='dtxt';
+        var inp=document.createElement('input'); inp.type='text'; inp.id='dtxt'; inp.maxLength=TXT_MAX; inp.value=DR.txt; inp.dir='auto';
+        inp.placeholder='Type the text, then tap the video where it goes';
+        inp.addEventListener('input', function(){ DR.txt=inp.value; });
+        inp.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); var at=DR.retext||{x:.5,y:.5}; placeText(at.x, at.y); } });
+        row.appendChild(inp);
+        if(DR.retext){ var pb=document.createElement('button'); pb.type='button'; pb.textContent='✓ Put back'; pb.addEventListener('click', function(){ placeText(DR.retext.x, DR.retext.y); }); row.appendChild(pb); }
+        T.appendChild(row);
+      }
+      if(DR.tool==='move'){
+        var hint=document.createElement('span'); hint.className='dhint';
+        hint.textContent = DR.sel>=0 ? 'Drag it to move it' : 'Tap a drawing, then drag it';
+        T.appendChild(hint);
+        if(DR.sel>=0){
+          var s=DR.d.s[DR.sel];
+          if(s && s.k==='text') btn('✎ Edit text', function(){ var s2=DR.d.s[DR.sel]; if(!s2) return; DR.txt=s2.txt; DR.tool='text'; drSave(); DR.d.s.splice(DR.sel,1); DR.sel=-1; DR.retext={x:s2.x,y:s2.y}; drawTools(); paintDrawing(DR.d.s); var i=$('dtxt'); if(i) i.focus(); });
+          btn('🗑 Delete this', function(){ drSave(); DR.d.s.splice(DR.sel,1); DR.sel=-1; drawTools(); paintDrawing(DR.d.s); });
+        }
+      }
     } else btn('✕ Close · إغلاق', closeDrawing);
   }
+  // write the typed text at (x,y); returns false if there is nothing typed
+  function placeText(x, y){
+    var t=(DR.txt||'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,TXT_MAX), inp=$('dtxt');
+    if(!t){ if(inp){ inp.focus(); inp.classList.add('need'); setTimeout(function(){ inp.classList.remove('need'); }, 900); } return false; }
+    if(DR.d.s.length>=DR_MAX) return false;
+    if(!DR.retext) drSave(); DR.retext=null;
+    DR.d.s.push({k:'text', x:x, y:y, txt:t}); DR.txt=''; DR.sel=DR.d.s.length-1; DR.tool='move'; drawTools(); paintDrawing(DR.d.s); return true;
+  }
   function openDrawing(mode, d, done){
-    DR.mode=mode; DR.d={t:d.t, s:(d.s||[]).slice()}; DR.done=done||null; DR.tool='arrow';
+    DR.mode=mode; DR.d={t:d.t, s:(d.s||[]).slice()}; DR.done=done||null; DR.tool='arrow'; DR.sel=-1; DR.drag=null; DR.hist=[]; DR.txt=''; DR.retext=null;
     if(player && ready){ try{ player.seekTo(d.t, true); player.pauseVideo(); }catch(e){} }
     clipStop=null;
     var c=drawCanvas(); c.classList.add('on'); c.classList.toggle('view', mode==='view');
     drawTools(); setTimeout(function(){ paintDrawing(DR.d.s); }, 60);
     var v=document.querySelector('.video'); if(v && v.getBoundingClientRect().top < -10){ var w=document.querySelector('.wrap'); if(w && w.scrollHeight>w.clientHeight) w.scrollTo({top:0,behavior:'smooth'}); else window.scrollTo({top:0,behavior:'smooth'}); }
   }
-  function closeDrawing(){ DR.mode=null; DR.cur=null; var c=drawCanvas(); c.classList.remove('on','view'); drawTools(); }
+  function closeDrawing(){ DR.mode=null; DR.cur=null; DR.drag=null; DR.sel=-1; var c=drawCanvas(); c.classList.remove('on','view'); drawTools(); }
   (function(){
     var c=drawCanvas();
     function pos(e){ var r=c.getBoundingClientRect(); return { x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)), y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)), ar:r.width/r.height }; }
-    c.addEventListener('pointerdown', function(e){ if(DR.mode!=='edit') return; e.preventDefault(); try{ c.setPointerCapture(e.pointerId); }catch(x){} var p=pos(e); DR.cur={x0:p.x,y0:p.y,x:p.x,y:p.y,ar:p.ar}; });
-    c.addEventListener('pointermove', function(e){ if(DR.mode!=='edit' || !DR.cur) return; var p=pos(e); DR.cur.x=p.x; DR.cur.y=p.y; paintDrawing(DR.d.s.concat([shapeOf(DR.cur)])); });
-    function end(e){ if(DR.mode!=='edit' || !DR.cur) return; var s=shapeOf(DR.cur), cur=DR.cur; DR.cur=null;
+    function segDist(px,py,x1,y1,x2,y2){ var dx=x2-x1, dy=y2-y1, L=dx*dx+dy*dy, t=L ? Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/L)) : 0; return Math.hypot(px-x1-t*dx, py-y1-t*dy); }
+    // which shape is under the finger (the one drawn last wins); text and arrows before zones and spotlights
+    function pick(p){
+      var z=sizeCanvas(), x=c.getContext('2d'), W=z.w, H=z.h, k=z.k, px=p.x*W, py=p.y*H, tol=Math.max(14*k, W*0.025);
+      var order=['text','arrow','run','zone','spot'];
+      for(var o=0;o<order.length;o++) for(var i=DR.d.s.length-1;i>=0;i--){ var s=DR.d.s[i]; if(s.k!==order[o]) continue;
+        if(s.k==='text'){ var b=textBox(x,s,W,H,k); if(px>=b.x-tol/2 && px<=b.x+b.w+tol/2 && py>=b.y-tol/2 && py<=b.y+b.h+tol/2) return i; }
+        else if(s.k==='arrow' || s.k==='run'){ if(segDist(px,py,s.x1*W,s.y1*H,s.x2*W,s.y2*H) <= tol) return i; }
+        else if(s.k==='zone'){ var bx=shapeBox(x,s,W,H,k); if(px>=bx.x-tol/2 && px<=bx.x+bx.w+tol/2 && py>=bx.y-tol/2 && py<=bx.y+bx.h+tol/2) return i; }
+        else if(s.k==='spot'){ if(Math.hypot(px-s.x*W, py-s.y*H) <= s.r*W+tol/2) return i; }
+      }
+      return -1;
+    }
+    // move a shape by (dx,dy) without letting any part of it leave the frame
+    function moved(o, dx, dy){
+      var s=JSON.parse(JSON.stringify(o)), cl=function(v){ return Math.max(0,Math.min(1,v)); };
+      if(s.k==='text' || s.k==='spot'){ s.x=cl(o.x+dx); s.y=cl(o.y+dy); return s; }
+      var lo=Math.min(o.x1,o.x2), hi=Math.max(o.x1,o.x2), lo2=Math.min(o.y1,o.y2), hi2=Math.max(o.y1,o.y2);
+      dx=Math.max(-lo, Math.min(1-hi, dx)); dy=Math.max(-lo2, Math.min(1-hi2, dy));
+      s.x1=o.x1+dx; s.x2=o.x2+dx; s.y1=o.y1+dy; s.y2=o.y2+dy; return s;
+    }
+    c.addEventListener('pointerdown', function(e){ if(DR.mode!=='edit') return; e.preventDefault(); var p=pos(e);
+      if(DR.tool==='move'){
+        var i=pick(p), was=DR.sel; DR.sel=i;
+        if(i>=0){ try{ c.setPointerCapture(e.pointerId); }catch(x){} DR.drag={i:i, p0:p, o:JSON.parse(JSON.stringify(DR.d.s[i])), saved:false}; }
+        if(was!==i) drawTools(); paintDrawing(DR.d.s); return;
+      }
+      if(DR.tool==='text'){ placeText(p.x, p.y); return; }
+      try{ c.setPointerCapture(e.pointerId); }catch(x){} DR.cur={x0:p.x,y0:p.y,x:p.x,y:p.y,ar:p.ar}; });
+    c.addEventListener('pointermove', function(e){ if(DR.mode!=='edit') return; var p=pos(e);
+      if(DR.drag){ var g=DR.drag; if(!g.saved){ if(Math.hypot((p.x-g.p0.x)*p.ar, p.y-g.p0.y) < 0.004) return; DR.hist.push(JSON.stringify(DR.d.s.map(function(s,j){ return j===g.i ? g.o : s; }))); g.saved=true; }
+        DR.d.s[g.i]=moved(g.o, p.x-g.p0.x, p.y-g.p0.y); paintDrawing(DR.d.s); return; }
+      if(!DR.cur) return; DR.cur.x=p.x; DR.cur.y=p.y; paintDrawing(DR.d.s.concat([shapeOf(DR.cur)])); });
+    function end(e){ if(DR.mode!=='edit') return;
+      if(DR.drag){ DR.drag=null; paintDrawing(DR.d.s); return; }
+      if(!DR.cur) return; var s=shapeOf(DR.cur), cur=DR.cur; DR.cur=null;
       var len=Math.hypot((cur.x-cur.x0)*cur.ar, cur.y-cur.y0);
-      if(s.k==='spot' || len>0.02){ if(DR.d.s.length<30) DR.d.s.push(s); }
+      if(s.k==='spot' || len>0.02){ if(DR.d.s.length<DR_MAX){ drSave(); DR.d.s.push(s); } }
       paintDrawing(DR.d.s); }
     c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
     function shapeOf(u){

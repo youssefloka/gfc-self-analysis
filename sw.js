@@ -2,7 +2,7 @@
  * Only this site's own files are handled: the page is always fetched fresh when online
  * (so every update reaches players at once) and the last copy opens if the phone is offline.
  * Video (YouTube) and the server (Google Apps Script) are never touched or cached. */
-var CACHE = 'shell-v1';
+var CACHE = 'shell-v2';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));

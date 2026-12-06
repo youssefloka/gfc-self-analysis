@@ -1443,6 +1443,13 @@
     if(spots.length){ x.save(); x.fillStyle='rgba(0,0,0,.55)'; x.fillRect(0,0,W,H); x.globalCompositeOperation='destination-out';
       spots.forEach(function(s){ x.beginPath(); x.arc(s.x*W, s.y*H, s.r*W, 0, Math.PI*2); x.fill(); }); x.restore();
       spots.forEach(function(s){ x.beginPath(); x.lineWidth=3*k; x.strokeStyle='#fff'; x.arc(s.x*W, s.y*H, s.r*W, 0, Math.PI*2); x.stroke(); }); }
+    // shaded zones (an area or free space), under the arrows
+    shapes.forEach(function(s){
+      if(s.k!=='zone') return;
+      var zx=Math.min(s.x1,s.x2)*W, zy=Math.min(s.y1,s.y2)*H, zw=Math.abs(s.x2-s.x1)*W, zh=Math.abs(s.y2-s.y1)*H;
+      x.save(); x.fillStyle='rgba(52,199,154,.30)'; x.fillRect(zx,zy,zw,zh);
+      x.strokeStyle='#34c79a'; x.lineWidth=3*k; x.setLineDash([10*k,7*k]); x.strokeRect(zx,zy,zw,zh); x.restore();
+    });
     shapes.forEach(function(s){
       if(s.k!=='arrow' && s.k!=='run') return;
       var col = s.k==='arrow' ? '#ffd400' : '#ffffff';
@@ -1462,7 +1469,7 @@
     T.appendChild(lb);
     function btn(txt, fn, sel){ var b=document.createElement('button'); b.type='button'; b.textContent=txt; if(sel) b.className='sel'; b.addEventListener('click', fn); T.appendChild(b); return b; }
     if(DR.mode==='edit'){
-      [['arrow','➜ Pass / ball'],['run','⇢ Run'],['spot','◯ Spotlight']].forEach(function(o){ btn(o[1], function(){ DR.tool=o[0]; drawTools(); }, DR.tool===o[0]); });
+      [['arrow','➜ Pass / ball'],['run','⇢ Run'],['zone','▭ Zone / space'],['spot','◯ Spotlight']].forEach(function(o){ btn(o[1], function(){ DR.tool=o[0]; drawTools(); }, DR.tool===o[0]); });
       btn('↶ Undo', function(){ DR.d.s.pop(); paintDrawing(DR.d.s); });
       btn('🗑 Clear', function(){ DR.d.s=[]; paintDrawing(DR.d.s); });
       btn('✓ Done', function(){ var cb=DR.done, d=DR.d; closeDrawing(); if(cb) cb(d.s.length ? d : null); });

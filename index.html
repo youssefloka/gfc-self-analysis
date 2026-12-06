@@ -195,6 +195,10 @@
   .plpick select,.plpick input{width:auto;flex:1;min-width:120px;padding:6px 8px;font-size:13px}
   .plpick input{color:var(--text);background:#111113;border:1px solid var(--line);border-radius:10px}
   .plpick button{padding:6px 10px;font-size:13px}
+  .amodes{display:flex;gap:8px;flex-wrap:wrap}
+  .amodes button{flex:1 1 0;min-width:120px;padding:10px 8px;font-size:14px;font-weight:600}
+  .amodes button.on{background:var(--mint);color:#06281d;border-color:var(--mint)}
+  #playerSel.on{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint) inset}
   /* quick-pick answers */
   .qgrp{font-size:11px;color:var(--muted);margin:8px 0 5px;font-weight:700;letter-spacing:.03em}
   .qhint{font-weight:400;font-size:12px}
@@ -316,8 +320,14 @@
       <select id="matchSel"></select>
     </div>
     <div id="adminRow" style="display:none;margin-top:10px">
-      <label class="l" for="adminSel">Admin · view a player · <span class="ar">عرض لاعب</span></label>
-      <select id="adminSel"><option value="">— my own tagging —</option></select>
+      <label class="l">Admin · <span class="ar">المدرب</span></label>
+      <div class="amodes" id="amodes">
+        <button type="button" data-m="">✏️ My own tagging</button>
+        <button type="button" data-m="__dash__">📊 Coach dashboard</button>
+        <button type="button" data-m="__team__">★ Whole team timeline</button>
+      </div>
+      <select id="playerSel" style="margin-top:8px" aria-label="View a player"><option value="">— view a player · عرض لاعب —</option></select>
+      <select id="adminSel" style="display:none"><option value="">— my own tagging —</option></select>
       <select id="adminFilter" style="display:none;margin-top:8px"><option value="">All tags</option></select>
       <select id="reviewFilter" style="display:none;margin-top:8px">
         <option value="">Review: all tags</option>
@@ -996,7 +1006,16 @@
   function isViewer(p){ return (cfg.viewers||[]).indexOf(p) >= 0; }
   var TAG_COLORS = {'Won the ball':'#34c79a','Lost the ball':'#e5484d','Good decision':'#4a90e2','Mistake':'#e8a23b','Pressing':'#8e6cf0','Question for coach':'#71717a'};
   GK_TAGS.forEach(function(d){ if(!TAG_COLORS[d.tag]) TAG_COLORS[d.tag]=d.color; });
+  function syncAdminUI(){
+    var v=$('adminSel').value, special=(v===''||v==='__dash__'||v==='__team__');
+    Array.prototype.forEach.call(document.querySelectorAll('#amodes button'), function(b){ b.classList.toggle('on', special && b.getAttribute('data-m')===v); });
+    var ps=$('playerSel'); ps.value = special ? '' : v; ps.classList.toggle('on', !special);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#amodes button'), function(b){
+    b.addEventListener('click', function(){ $('adminSel').value=b.getAttribute('data-m'); loadAdminTags(); }); });
+  $('playerSel').addEventListener('change', function(){ $('adminSel').value=$('playerSel').value; loadAdminTags(); });
   function showAdmin(on){
+    syncAdminUI();
     $('adminList').style.display = on ? '' : 'none';
     $('adminFilter').style.display = on ? '' : 'none'; $('reviewFilter').style.display = on ? '' : 'none';
     $('myHead').style.display = on ? 'none' : ''; $('list').style.display = on ? 'none' : '';
@@ -1020,11 +1039,15 @@
         if(outs.length){ var g2=document.createElement('optgroup'); g2.label='Not in the squad ('+outs.length+')';
           outs.forEach(function(p){ g2.appendChild(opt(p)); }); sel.appendChild(g2); }
       } else r.players.slice().sort(srt).forEach(function(p){ sel.appendChild(opt(p)); });
-      sel.value=keep; if(keep) loadAdminTags();
+      sel.value=keep;
+      // the visible player list = the same players, without the three views (those are buttons)
+      var ps=$('playerSel'); ps.innerHTML='<option value="">— view a player · عرض لاعب —</option>';
+      Array.prototype.forEach.call(sel.children, function(ch){ if(ch.tagName==='OPTGROUP' || (ch.value && ch.value.indexOf('__')!==0)) ps.appendChild(ch.cloneNode(true)); });
+      syncAdminUI(); if(keep) loadAdminTags();
     });
   }
   function loadAdminTags(){
-    var who=$('adminSel').value;
+    var who=$('adminSel').value; syncAdminUI();
     $('teamBox').style.display = (who==='__team__' || who==='__dash__') ? '' : 'none';
     if(!who){ showAdmin(false); return; }
     showAdmin(true); $('adminList').innerHTML='<div class="empty">Loading… · جارٍ التحميل</div>';

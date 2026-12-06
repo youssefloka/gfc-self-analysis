@@ -143,6 +143,8 @@
   .dtools button{padding:6px 10px;font-size:13px;border-radius:999px}
   .dtools button.sel{background:#ffd400;color:#111;border-color:#ffd400}
   .dtools .dl{color:#ffd400;font-weight:700;margin-right:4px}
+  .dtools .dframe{display:flex;gap:6px;flex-basis:100%;align-items:center;flex-wrap:wrap;padding:2px 0 4px;border-bottom:1px dashed rgba(255,212,0,.25);margin-bottom:2px}
+  .dtools .dframe b{min-width:64px;text-align:center;color:#ffd400;font-variant-numeric:tabular-nums}
   .dtools .dtxt{display:flex;gap:6px;flex-basis:100%;align-items:center}
   .dtools .dtxt input{flex:1;min-width:0;padding:7px 10px;font-size:14px;border-radius:10px;border:1px solid #ffd400;background:#14110a;color:#fff}
   .dtools .dtxt input.need{box-shadow:0 0 0 3px rgba(229,72,77,.7);border-color:#e5484d}
@@ -1297,7 +1299,7 @@
         pbx.appendChild(vbtn); rv.appendChild(pbx);
       }
       var dv=parseDrawing(t.drawing||''), xr=document.createElement('div'); xr.className='vrow';
-      if(dv){ var db0=document.createElement('button'); db0.type='button'; db0.textContent='✏️ Show drawing ('+fmt(dv.t)+')'; db0.addEventListener('click', function(){ openDrawing('view', dv); }); xr.appendChild(db0); }
+      if(dv){ var db0=document.createElement('button'); db0.type='button'; db0.textContent='✏️ Show drawing ('+fmtT(dv.t)+')'; db0.addEventListener('click', function(){ openDrawing('view', dv); }); xr.appendChild(db0); }
       if(t.voice){ var vb0=document.createElement('button'); vb0.type='button'; vb0.textContent='🔊 Voice note';
         vb0.addEventListener('click', function(){ vb0.disabled=true; loadVoice(t, function(src){ var au=document.createElement('audio'); au.controls=true; au.src=src; xr.replaceChild(au, vb0); try{ au.play(); }catch(e){} }, function(){ vb0.disabled=false; }); }); xr.appendChild(vb0); }
       if(xr.childNodes.length) rv.appendChild(xr);
@@ -1367,14 +1369,16 @@
     function changedNow(){ sv.disabled=false; st.textContent='not saved yet'; }
     function dDraw(){
       drw.innerHTML='';
-      var b1=document.createElement('button'); b1.type='button'; b1.textContent = dState ? '✏️ Edit drawing ('+fmt(dState.t)+')' : '✏️ Draw on the video';
-      b1.addEventListener('click', function(){ var base = dState ? dState : {t:Math.floor(now()), s:[]};
-        openDrawing('edit', base, function(d){ dState=d; dChanged=true; dDraw(); changedNow(); }); });
+      var b1=document.createElement('button'); b1.type='button'; b1.textContent = dState ? '✏️ Edit drawing ('+fmtT(dState.t)+')' : '✏️ Draw on the video';
+      b1.addEventListener('click', function(){
+        var cs=(t.clipStart!=null && !isNaN(t.clipStart)) ? +t.clipStart : Math.max(0,t.seconds-5), ce=(t.clipEnd!=null && !isNaN(t.clipEnd)) ? +t.clipEnd : t.seconds+5, n=now();
+        var base = dState ? dState : {t:(n>=cs-0.5 && n<=ce+0.5) ? Math.round(n*10)/10 : t.seconds, s:[]};
+        openDrawing('edit', base, function(d){ dState=d; dChanged=true; dDraw(); changedNow(); }, {cs:cs, ce:ce, tag:t.seconds}); });
       drw.appendChild(b1);
       if(dState){
         var b2=document.createElement('button'); b2.type='button'; b2.textContent='👁 Show'; b2.addEventListener('click', function(){ openDrawing('view', dState); }); drw.appendChild(b2);
         var b3=document.createElement('button'); b3.type='button'; b3.textContent='🗑 Remove drawing'; b3.addEventListener('click', function(){ dState=null; dChanged=true; dDraw(); changedNow(); }); drw.appendChild(b3);
-      } else { var hn=document.createElement('span'); hn.className='tlleg'; hn.textContent='Pause at the moment first, then draw.'; drw.appendChild(hn); }
+      } else { var hn=document.createElement('span'); hn.className='tlleg'; hn.textContent='Opens at the player’s moment — use the frame buttons to pick the exact frame.'; drw.appendChild(hn); }
     }
     dDraw(); rv.appendChild(drw);
     // voice note
@@ -1438,6 +1442,11 @@
   var DR = { mode:null, d:null, tool:'arrow', cur:null, done:null, txt:'', sel:-1, drag:null, hist:[] };
   var DR_MAX = 30, TXT_MAX = 40;
   function drawCanvas(){ return $('draw'); }
+  function fmtT(s){ s=Math.max(0,+s||0); var d=Math.round(s*10)%10; return fmt(Math.floor(Math.round(s*10)/10))+(d ? '.'+d : ''); }
+  // move the frame the coach is drawing on (the drawing stays; shapes can be moved after)
+  function drFrame(t){ if(!DR.d) return; t=Math.max(0, Math.round(t*10)/10); DR.d.t=t;
+    if(player && ready){ try{ player.seekTo(t, true); player.pauseVideo(); }catch(e){} }
+    var l=$('drFt'); if(l) l.textContent=fmtT(t); var lb=document.querySelector('#dtools .dl'); if(lb) lb.textContent='✏️ Drawing at '+fmtT(t); }
   function sizeCanvas(){ var c=drawCanvas(), r=c.getBoundingClientRect(), k=window.devicePixelRatio||1;
     var w=Math.max(1,Math.round(r.width*k)), h=Math.max(1,Math.round(r.height*k)); if(c.width!==w||c.height!==h){ c.width=w; c.height=h; } return {w:w,h:h,k:k}; }
   function head(x, x1,y1,x2,y2,sz){ var a=Math.atan2(y2-y1,x2-x1); x.beginPath(); x.moveTo(x2,y2);
@@ -1499,8 +1508,20 @@
     var T=$('dtools'); T.innerHTML=''; T.classList.toggle('on', !!DR.mode);
     if(!DR.mode) return;
     var lb=document.createElement('span'); lb.className='dl';
-    lb.textContent = DR.mode==='edit' ? '✏️ Drawing at '+fmt(DR.d.t) : "✏️ Coach's drawing at "+fmt(DR.d.t)+' · رسم المدرب';
+    lb.textContent = DR.mode==='edit' ? '✏️ Drawing at '+fmtT(DR.d.t) : "✏️ Coach's drawing at "+fmtT(DR.d.t)+' · رسم المدرب';
     T.appendChild(lb);
+    if(DR.mode==='edit'){
+      // pick the exact frame: steps of 1 s and 0.2 s, jumps to the clip start / the tag moment / the clip end
+      var fr=document.createElement('div'); fr.className='dframe';
+      function fb(txt, fn, title){ var b=document.createElement('button'); b.type='button'; b.textContent=txt; if(title) b.title=title; b.addEventListener('click', fn); fr.appendChild(b); return b; }
+      var C=DR.ctx;
+      if(C) fb('⏮ Clip start', function(){ drFrame(C.cs); });
+      fb('−1s', function(){ drFrame(DR.d.t-1); }); fb('−0.2s', function(){ drFrame(DR.d.t-0.2); });
+      var ft=document.createElement('b'); ft.id='drFt'; ft.textContent=fmtT(DR.d.t); fr.appendChild(ft);
+      fb('+0.2s', function(){ drFrame(DR.d.t+0.2); }); fb('+1s', function(){ drFrame(DR.d.t+1); });
+      if(C){ fb('🎯 Tag moment', function(){ drFrame(C.tag); }); fb('Clip end ⏭', function(){ drFrame(C.ce); }); }
+      T.appendChild(fr);
+    }
     function btn(txt, fn, sel){ var b=document.createElement('button'); b.type='button'; b.textContent=txt; if(sel) b.className='sel'; b.addEventListener('click', fn); T.appendChild(b); return b; }
     if(DR.mode==='edit'){
       [['arrow','➜ Pass / ball'],['run','⇢ Run'],['zone','▭ Zone / space'],['spot','◯ Spotlight'],['text','T Text'],['move','✋ Move']].forEach(function(o){
@@ -1539,8 +1560,8 @@
     if(!DR.retext) drSave(); DR.retext=null;
     DR.d.s.push({k:'text', x:x, y:y, txt:t}); DR.txt=''; DR.sel=DR.d.s.length-1; DR.tool='move'; drawTools(); paintDrawing(DR.d.s); return true;
   }
-  function openDrawing(mode, d, done){
-    DR.mode=mode; DR.d={t:d.t, s:(d.s||[]).slice()}; DR.done=done||null; DR.tool='arrow'; DR.sel=-1; DR.drag=null; DR.hist=[]; DR.txt=''; DR.retext=null;
+  function openDrawing(mode, d, done, ctx){
+    DR.ctx=ctx||null; DR.mode=mode; DR.d={t:d.t, s:(d.s||[]).slice()}; DR.done=done||null; DR.tool='arrow'; DR.sel=-1; DR.drag=null; DR.hist=[]; DR.txt=''; DR.retext=null;
     if(player && ready){ try{ player.seekTo(d.t, true); player.pauseVideo(); }catch(e){} }
     clipStop=null;
     var c=drawCanvas(); c.classList.add('on'); c.classList.toggle('view', mode==='view');

@@ -81,6 +81,11 @@
   .acard .tg{font-weight:700;padding:2px 8px;border-radius:999px;font-size:12px;color:#fff}
   .acard .k{color:var(--muted);font-size:12px}
   .acard .play{margin-left:auto;color:var(--muted);font-size:12px}
+  .acard .del{background:none;border:0;color:var(--muted);font-size:15px;line-height:1;padding:2px 4px;margin:-2px -4px 0 2px;cursor:pointer;border-radius:6px}
+  .acard .del:hover{color:#e5484d;background:rgba(229,72,77,.12)}
+  .acard .delc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 6px;font-size:13px;color:#f4d6d7}
+  .acard .delc button{border:0;border-radius:999px;padding:5px 12px;font-weight:700;cursor:pointer}
+  .acard .delc .yes{background:#e5484d;color:#fff} .acard .delc .no{background:var(--line);color:var(--fg,#eee)}
   .asum{font-size:13px;color:var(--muted);margin:0 0 10px}
   .acard{border-left-width:4px}
   .acard.v-Correct{border-left-color:#34c79a} .acard.v-Needs{border-left-color:#e8a23b} .acard.v-Wrong{border-left-color:#e5484d}
@@ -1304,6 +1309,29 @@
     var tg=document.createElement('span'); tg.className='tg'; tg.textContent=tagLabel(t.tag); tg.style.background=TAG_COLORS[t.tag]||'#52525b';
     var pl=document.createElement('span'); pl.className='play'; pl.textContent='\u25b6 watch clip '+fmt(t.clipStart!=null?t.clipStart:t.seconds-5)+'\u2013'+fmt(t.clipEnd!=null?t.clipEnd:t.seconds+5);
     top.appendChild(tm); top.appendChild(tg); top.appendChild(pl); b.appendChild(top);
+    // coaches who can review can also delete a tag (asks first; the server keeps a copy in "Deleted tags")
+    if(auth && !isViewer(auth.player) && t.row){
+      var del=document.createElement('button'); del.type='button'; del.className='del'; del.title='Delete this tag'; del.setAttribute('aria-label','Delete this tag'); del.textContent='\ud83d\uddd1';
+      top.appendChild(del);
+      var dc=null;
+      del.addEventListener('click', function(e){ e.stopPropagation(); if(dc){ dc.remove(); dc=null; return; }
+        dc=document.createElement('div'); dc.className='delc';
+        var q=document.createElement('span'); q.textContent='Delete this tag? The player will no longer see it.';
+        var yes=document.createElement('button'); yes.type='button'; yes.className='yes'; yes.textContent='Delete';
+        var no=document.createElement('button'); no.type='button'; no.className='no'; no.textContent='Cancel';
+        dc.appendChild(q); dc.appendChild(yes); dc.appendChild(no); top.insertAdjacentElement('afterend', dc);
+        dc.addEventListener('click', function(ev){ ev.stopPropagation(); });
+        no.addEventListener('click', function(){ dc.remove(); dc=null; });
+        yes.addEventListener('click', function(){ yes.disabled=no.disabled=true; yes.textContent='Deleting\u2026';
+          call('deleteTag', {player:auth.player, token:auth.token, row:t.row, seconds:t.seconds}, function(r){
+            if(!r || !r.ok){ q.textContent = r && r.reason==='moved' ? 'This tag changed. Reload the list and try again.' : 'Could not delete it.'; yes.textContent='Delete'; yes.disabled=no.disabled=false; return; }
+            var i=adminTags.indexOf(t); if(i>=0) adminTags.splice(i,1);
+            if(teamTags!==adminTags){ var j=teamTags.indexOf(t); if(j>=0) teamTags.splice(j,1); }
+            renderAdmin();
+          }, function(){ q.textContent='Could not connect. Try again.'; yes.textContent='Delete'; yes.disabled=no.disabled=false; });
+        });
+      });
+    }
     var body=document.createElement('div'); body.className='watch'; b.appendChild(body);
     function line(k,v){ if(!v || v==='undefined') return; var d=document.createElement('div'); var kk=document.createElement('span'); kk.className='k'; kk.textContent=k+': '; d.appendChild(kk); d.appendChild(document.createTextNode(v)); body.appendChild(d); }
     line('Mistake', t.mistake); line('Right movement', t.movement); line('Pressing', t.pressing); line('Detail', t.gk);

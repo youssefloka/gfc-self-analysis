@@ -1600,10 +1600,10 @@
     }
     function btn(txt, fn, sel){ var b=document.createElement('button'); b.type='button'; b.textContent=txt; if(sel) b.className='sel'; b.addEventListener('click', fn); T.appendChild(b); return b; }
     if(DR.mode==='edit'){
-      [['arrow','➜ Pass / ball'],['run','⇢ Run'],['zone','▭ Zone / space'],['spot','◯ Spotlight'],['text','T Text'],['move','✋ Move']].forEach(function(o){
+      [['arrow','➜ Pass / ball'],['run','⇢ Run'],['zone','▭ Zone / space'],['spot','◯ Spotlight'],['text','T Text'],['move','✋ Move'],['erase','⌫ Erase one']].forEach(function(o){
         btn(o[1], function(){ if(DR.retext && o[0]!=='text'){ DR.d.s=JSON.parse(DR.hist.pop()); DR.retext=null; DR.txt=''; } DR.tool=o[0]; if(o[0]!=='move') DR.sel=-1; drawTools(); paintDrawing(DR.d.s); }, DR.tool===o[0]); });
       btn('↶ Undo', function(){ if(DR.hist.length){ DR.d.s=JSON.parse(DR.hist.pop()); DR.sel=-1; drawTools(); paintDrawing(DR.d.s); } });
-      btn('🗑 Clear', function(){ if(DR.d.s.length){ drSave(); DR.d.s=[]; DR.sel=-1; drawTools(); paintDrawing(DR.d.s); } });
+      btn('🗑 Clear all', function(){ if(DR.d.s.length){ drSave(); DR.d.s=[]; DR.sel=-1; drawTools(); paintDrawing(DR.d.s); } });
       btn('✓ Done', function(){ var cb=DR.done, d=DR.d; closeDrawing(); if(cb) cb(d.s.length ? d : null); });
       btn('✕ Cancel', function(){ closeDrawing(); });
       if(DR.tool==='text'){
@@ -1615,6 +1615,11 @@
         row.appendChild(inp);
         if(DR.retext){ var pb=document.createElement('button'); pb.type='button'; pb.textContent='✓ Put back'; pb.addEventListener('click', function(){ placeText(DR.retext.x, DR.retext.y); }); row.appendChild(pb); }
         T.appendChild(row);
+      }
+      if(DR.tool==='erase'){
+        var eh=document.createElement('span'); eh.className='dhint';
+        eh.textContent = DR.d.s.length ? 'Tap the drawing you want to delete (↶ Undo brings it back)' : 'Nothing drawn yet';
+        T.appendChild(eh);
       }
       if(DR.tool==='move'){
         var hint=document.createElement('span'); hint.className='dhint';
@@ -1672,6 +1677,10 @@
       s.x1=o.x1+dx; s.x2=o.x2+dx; s.y1=o.y1+dy; s.y2=o.y2+dy; return s;
     }
     c.addEventListener('pointerdown', function(e){ if(DR.mode!=='edit') return; e.preventDefault(); var p=pos(e);
+      if(DR.tool==='erase'){  // tap one drawing to delete only that one
+        var ei=pick(p); if(ei>=0){ drSave(); DR.d.s.splice(ei,1); DR.sel=-1; drawTools(); paintDrawing(DR.d.s); }
+        return;
+      }
       if(DR.tool==='move'){
         var hs=DR.sel>=0 ? DR.d.s[DR.sel] : null;
         if(hs && hs.k==='text'){

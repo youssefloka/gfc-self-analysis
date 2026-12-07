@@ -48,6 +48,9 @@
   /* watch-only mode: the video fills the screen, tagging is hidden */
   #watchBtn{background:#34c79a;color:#06281d;border:none;font-weight:700}
   body.watch{overflow:hidden}
+  body.viewonly #tags, body.viewonly #gkTags, body.viewonly #doneBox{display:none !important}
+  .watchnote{display:none;margin:0 0 10px;padding:10px 12px;border-radius:10px;background:rgba(232,162,59,.12);color:#f3d29c;font-size:14px;line-height:1.4}
+  body.viewonly .watchnote{display:block}
   body.watch .video{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#000}
   body.watch .video .ratio{flex:1;padding-top:0;height:auto}
   body.watch #back3,body.watch .clock{display:none}
@@ -387,6 +390,7 @@
 
     <div class="panel">
       <div class="mission" id="mission"></div>
+      <p class="watchnote" id="watchNote">👀 Watch only: this match is for watching, not for tagging. · <span class="ar">للمشاهدة فقط: هذه المباراة للمشاهدة وليست للتحليل.</span></p>
       <div class="tags disabled" id="tags">
         <button class="tag" data-tag="Won the ball">Won the ball<span class="ar">استخلصت الكرة</span></button>
         <button class="tag" data-tag="Lost the ball">Lost the ball<span class="ar">فقدت الكرة</span></button>
@@ -559,7 +563,7 @@
     var sel = $('player');
     (cfg.players||[]).forEach(function(n){ var o=document.createElement('option'); o.value=n; o.textContent=n; sel.appendChild(o); });
     var ms = $('matchSel');
-    (cfg.matches||[]).forEach(function(m){ var o=document.createElement('option'); o.value=m.name; o.textContent=m.name; ms.appendChild(o); });
+    (cfg.matches||[]).forEach(function(m){ var o=document.createElement('option'); o.value=m.name; o.textContent=m.name+(m.watchOnly?' · watch only':''); ms.appendChild(o); });
     $('matchRow').style.display = (cfg.matches||[]).length > 1 ? '' : 'none';
     var lastM = load('gfc_match','');
     setMatch(findMatch(lastM) || (cfg.matches||[])[0] || null);
@@ -577,6 +581,7 @@
     match = m;
     $('match').textContent = m ? m.name : '';
     if(m){ $('matchSel').value = m.name; store('gfc_match', m.name); }
+    document.body.classList.toggle('viewonly', !!(m && m.watchOnly));  // watch-only match: no tag buttons
     if(!m){
       $('yt').innerHTML='<div class="err-box">No match video yet. The coach needs to add it in the sheet (Matches tab).<br><span class="ar">لا يوجد فيديو بعد.</span></div>';
       return;

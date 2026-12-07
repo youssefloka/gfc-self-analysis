@@ -1488,8 +1488,9 @@
     var w=Math.max(1,Math.round(r.width*k)), h=Math.max(1,Math.round(r.height*k)); if(c.width!==w||c.height!==h){ c.width=w; c.height=h; } return {w:w,h:h,k:k}; }
   function head(x, x1,y1,x2,y2,sz){ var a=Math.atan2(y2-y1,x2-x1); x.beginPath(); x.moveTo(x2,y2);
     x.lineTo(x2-sz*Math.cos(a-0.45), y2-sz*Math.sin(a-0.45)); x.lineTo(x2-sz*Math.cos(a+0.45), y2-sz*Math.sin(a+0.45)); x.closePath(); x.fill(); }
-  // text label: (x,y) is its centre; the size follows the video width
-  function textFont(x, s, W, k){ var f=Math.max(13*k, Math.round(W*0.034)); x.font='700 '+f+'px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  // text label: (x,y) is its centre; the size follows the video width, times its own scale z (0.5–3, set by dragging a corner)
+  var TZ_MIN=0.5, TZ_MAX=3;
+  function textFont(x, s, W, k){ var f=Math.round(Math.max(13*k, W*0.034)*(s.z||1)); x.font='700 '+f+'px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
     while(f>10*k && x.measureText(s.txt).width > W*0.9){ f-=1; x.font='700 '+f+'px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif'; } return f; }
   function textBox(x, s, W, H, k){ var f=textFont(x, s, W, k), w=x.measureText(s.txt).width, p=f*0.45;
     var bw=w+2*p, bh=f*1.5, bx=Math.max(0, Math.min(W-bw, s.x*W-bw/2)), by=Math.max(0, Math.min(H-bh, s.y*H-bh/2));
@@ -1538,7 +1539,12 @@
     if(DR.mode==='edit' && DR.sel>=0 && shapes[DR.sel] && shapes===DR.d.s){
       var sb=shapeBox(x, shapes[DR.sel], W, H, k), m=8*k;
       x.save(); x.strokeStyle='#ffd400'; x.lineWidth=2*k; x.setLineDash([6*k,5*k]); x.strokeRect(sb.x-m, sb.y-m, sb.w+2*m, sb.h+2*m); x.restore();
+      if(shapes[DR.sel].k==='text') textHandles(sb, k).forEach(function(h){ x.save(); x.fillStyle='#ffd400'; x.strokeStyle='#111'; x.lineWidth=1.5*k; x.fillRect(h.x-h.r, h.y-h.r, 2*h.r, 2*h.r); x.strokeRect(h.x-h.r, h.y-h.r, 2*h.r, 2*h.r); x.restore(); });
     }
+  }
+  // the four corner handles of a picked text label (drag one to make the text bigger or smaller)
+  function textHandles(sb, k){ var m=8*k, r=7*k, x0=sb.x-m, y0=sb.y-m, x1=sb.x+sb.w+m, y1=sb.y+sb.h+m;
+    return [{x:x0,y:y0,r:r},{x:x1,y:y0,r:r},{x:x0,y:y1,r:r},{x:x1,y:y1,r:r}];
   }
   function drSave(){ DR.hist.push(JSON.stringify(DR.d.s)); if(DR.hist.length>40) DR.hist.shift(); }
   function drawTools(){
@@ -1579,11 +1585,11 @@
       }
       if(DR.tool==='move'){
         var hint=document.createElement('span'); hint.className='dhint';
-        hint.textContent = DR.sel>=0 ? 'Drag it to move it' : 'Tap a drawing, then drag it';
+        hint.textContent = DR.sel>=0 ? (DR.d.s[DR.sel] && DR.d.s[DR.sel].k==='text' ? 'Drag it to move it · drag a corner to resize' : 'Drag it to move it') : 'Tap a drawing, then drag it';
         T.appendChild(hint);
         if(DR.sel>=0){
           var s=DR.d.s[DR.sel];
-          if(s && s.k==='text') btn('✎ Edit text', function(){ var s2=DR.d.s[DR.sel]; if(!s2) return; DR.txt=s2.txt; DR.tool='text'; drSave(); DR.d.s.splice(DR.sel,1); DR.sel=-1; DR.retext={x:s2.x,y:s2.y}; drawTools(); paintDrawing(DR.d.s); var i=$('dtxt'); if(i) i.focus(); });
+          if(s && s.k==='text') btn('✎ Edit text', function(){ var s2=DR.d.s[DR.sel]; if(!s2) return; DR.txt=s2.txt; DR.tool='text'; drSave(); DR.d.s.splice(DR.sel,1); DR.sel=-1; DR.retext={x:s2.x,y:s2.y,z:s2.z||1}; drawTools(); paintDrawing(DR.d.s); var i=$('dtxt'); if(i) i.focus(); });
           btn('🗑 Delete this', function(){ drSave(); DR.d.s.splice(DR.sel,1); DR.sel=-1; drawTools(); paintDrawing(DR.d.s); });
         }
       }
@@ -1594,8 +1600,9 @@
     var t=(DR.txt||'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,TXT_MAX), inp=$('dtxt');
     if(!t){ if(inp){ inp.focus(); inp.classList.add('need'); setTimeout(function(){ inp.classList.remove('need'); }, 900); } return false; }
     if(DR.d.s.length>=DR_MAX) return false;
+    var z=DR.retext ? DR.retext.z : 1;
     if(!DR.retext) drSave(); DR.retext=null;
-    DR.d.s.push({k:'text', x:x, y:y, txt:t}); DR.txt=''; DR.sel=DR.d.s.length-1; DR.tool='move'; drawTools(); paintDrawing(DR.d.s); return true;
+    var ns={k:'text', x:x, y:y, txt:t}; if(z && z!==1) ns.z=z; DR.d.s.push(ns); DR.txt=''; DR.sel=DR.d.s.length-1; DR.tool='move'; drawTools(); paintDrawing(DR.d.s); return true;
   }
   function openDrawing(mode, d, done, ctx){
     DR.ctx=ctx||null; DR.mode=mode; DR.d={t:d.t, s:(d.s||[]).slice()}; DR.done=done||null; DR.tool='arrow'; DR.sel=-1; DR.drag=null; DR.hist=[]; DR.txt=''; DR.retext=null;
@@ -1633,6 +1640,13 @@
     }
     c.addEventListener('pointerdown', function(e){ if(DR.mode!=='edit') return; e.preventDefault(); var p=pos(e);
       if(DR.tool==='move'){
+        var hs=DR.sel>=0 ? DR.d.s[DR.sel] : null;
+        if(hs && hs.k==='text'){
+          var z=sizeCanvas(), cx=c.getContext('2d'), W=z.w, H=z.h, kk=z.k, sb=textBox(cx, hs, W, H, kk), px=p.x*W, py=p.y*H, tol=Math.max(16*kk, W*0.025);
+          var hit=textHandles(sb, kk).some(function(h){ return Math.abs(px-h.x)<=tol && Math.abs(py-h.y)<=tol; });
+          if(hit){ var mx=sb.x+sb.w/2, my=sb.y+sb.h/2, d0=Math.max(4*kk, Math.hypot(px-mx, py-my));
+            try{ c.setPointerCapture(e.pointerId); }catch(x){} DR.drag={i:DR.sel, p0:p, o:JSON.parse(JSON.stringify(hs)), saved:false, rs:{mx:mx, my:my, d0:d0}}; return; }
+        }
         var i=pick(p), was=DR.sel; DR.sel=i;
         if(i>=0){ try{ c.setPointerCapture(e.pointerId); }catch(x){} DR.drag={i:i, p0:p, o:JSON.parse(JSON.stringify(DR.d.s[i])), saved:false}; }
         if(was!==i) drawTools(); paintDrawing(DR.d.s); return;
@@ -1641,6 +1655,9 @@
       try{ c.setPointerCapture(e.pointerId); }catch(x){} DR.cur={x0:p.x,y0:p.y,x:p.x,y:p.y,ar:p.ar}; });
     c.addEventListener('pointermove', function(e){ if(DR.mode!=='edit') return; var p=pos(e);
       if(DR.drag){ var g=DR.drag; if(!g.saved){ if(Math.hypot((p.x-g.p0.x)*p.ar, p.y-g.p0.y) < 0.004) return; DR.hist.push(JSON.stringify(DR.d.s.map(function(s,j){ return j===g.i ? g.o : s; }))); g.saved=true; }
+        if(g.rs){ var zz=sizeCanvas(), d=Math.hypot(p.x*zz.w-g.rs.mx, p.y*zz.h-g.rs.my), nz=(g.o.z||1)*d/g.rs.d0;
+          nz=Math.round(Math.max(TZ_MIN, Math.min(TZ_MAX, nz))*20)/20; var ns=JSON.parse(JSON.stringify(g.o)); if(nz===1) delete ns.z; else ns.z=nz;
+          DR.d.s[g.i]=ns; paintDrawing(DR.d.s); return; }
         DR.d.s[g.i]=moved(g.o, p.x-g.p0.x, p.y-g.p0.y); paintDrawing(DR.d.s); return; }
       if(!DR.cur) return; DR.cur.x=p.x; DR.cur.y=p.y; paintDrawing(DR.d.s.concat([shapeOf(DR.cur)])); });
     function end(e){ if(DR.mode!=='edit') return;

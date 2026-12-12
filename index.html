@@ -37,11 +37,15 @@
   .video .ratio{position:relative;width:100%;padding-top:56.25%}
   .video .ratio > div,.video .ratio iframe{position:absolute;inset:0;width:100%;height:100%}
   .vbar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line)}
-  /* players get YouTube's normal controls (quality, speed, captions) with a moving watermark of their name on top */
+  /* locked player for players: no YouTube controls, a transparent shield stops taps reaching YouTube (no way to open the
+     video on YouTube), our own bar replaces YouTube's controls, and a moving watermark shows the player's name */
   .shield,.wm{display:none}
+  .video.locked .shield{display:block;position:absolute;inset:0;z-index:2;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .video.locked .wm{display:block;position:absolute;z-index:3;pointer-events:none;color:rgba(255,255,255,.38);font-weight:700;font-size:13px;
     text-shadow:0 0 3px rgba(0,0,0,.7);white-space:nowrap;transition:top .8s,left .8s;user-select:none}
   .pbar{display:none;align-items:center;gap:8px;padding:6px 12px 8px;background:var(--card);border-bottom:1px solid var(--line)}
+  .video.locked .pbar{display:flex}
+  .signin-box{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;color:var(--muted);font-size:15px;line-height:1.5;background:#000}
   .pbar input[type=range]{flex:1;accent-color:#34c79a;height:28px}
   .pbar select{width:auto;padding:6px 8px;font-size:14px}
   .pbar button{flex:0 0 auto;min-width:46px}
@@ -549,6 +553,7 @@
 
   /* ---- server bridge: JSON over HTTPS to the Apps Script web app (no Google sign-in, no cookies) ---- */
   var API = 'https://script.google.com/macros/s/AKfycbza6Cw-Bzf-mF-UIpfCaunv_pGkXdxyf62-k-zxQfHkCcpng_AAr-pH-hL5s3egFT3D/exec';
+  var DEMO = false;
   function call(fn, arg, ok, fail){
     fail = fail || function(){};
     fetch(API, { method:'POST', credentials:'omit', redirect:'follow',
@@ -588,8 +593,30 @@
       $('yt').innerHTML='<div class="err-box">No match video yet. The coach needs to add it in the sheet (Matches tab).<br><span class="ar">لا يوجد فيديو بعد.</span></div>';
       return;
     }
-    if(player && ready){ try{ player.cueVideoById(m.videoId); }catch(e){} }
-    else if(!player){ loadYT(); }
+    showVideo();
+  }
+  /* the video only loads for a signed-in player: its link comes from the server after sign-in (getVideos) */
+  var vids = null;
+  function vidOf(m){ if(!m) return ''; return (vids && vids[m.name]) || (DEMO ? (m.videoId||'') : ''); }
+  function signinBox(){ try{ if(player) player.destroy(); }catch(e){} player=null; ready=false;
+    var box=document.querySelector('.video .ratio'), old=$('yt'); if(old) old.remove();
+    var d=document.createElement('div'); d.id='yt'; d.innerHTML='<div class="signin-box"><div>🔒 Sign in with your name and PIN to watch the match<br><span class="ar">سجّل الدخول باسمك ورقمك السري لمشاهدة المباراة</span></div></div>';
+    box.insertBefore(d, box.firstChild); }
+  function showVideo(){
+    if(!match) return;
+    var id = auth ? vidOf(match) : '';
+    if(!id){ signinBox(); return; }
+    if(player && ready){ try{ player.cueVideoById(id); }catch(e){} }
+    else if(!player){ if(apiLoaded && window.YT && YT.Player){ rebuildPlayer(0); } else loadYT(); }
+  }
+  function loadVideos(){
+    if(!auth) return;
+    if(DEMO){ showVideo(); return; }
+    var who=auth.player;
+    call('getVideos', {player:auth.player, token:auth.token}, function(r){
+      if(!auth || auth.player!==who) return;
+      if(r && r.ok){ vids=r.videos||{}; showVideo(); } else if(r && r.reason==='auth'){ $('logout').click(); }
+    }, function(){ toast('Could not load the video · تعذر تحميل الفيديو'); });
   }
   $('matchSel').addEventListener('change', function(){
     var m = findMatch($('matchSel').value); if(!m || (match && m.name===match.name)) return;
@@ -625,8 +652,8 @@
     var frozen = false, target = function(){ return typeof at==='function' ? at() : at; };
     settling = !!target() && !(keep && keep.play);
     var p = player = new YT.Player('yt', {
-      videoId: match ? match.videoId : '',
-      playerVars: playerClean ? { playsinline:1, rel:0, modestbranding:1, fs:0, controls:0, disablekb:1, iv_load_policy:3 }
+      videoId: vidOf(match),
+      playerVars: (playerClean || lockedMode) ? { playsinline:1, rel:0, modestbranding:1, fs:0, controls:0, disablekb:1, iv_load_policy:3 }
                               : { playsinline:1, rel:0, modestbranding:1, fs:0, controls:1, iv_load_policy:3 },
       events: {
         onReady:function(){ ready=true; var t=target();
@@ -769,12 +796,12 @@
     $('gkTags').style.display = (gk || coach) ? '' : 'none';
     $('gkHead').style.display = coach ? '' : 'none';
     $('tags').classList.remove('disabled'); $('gkTags').classList.remove('disabled'); $('hint').style.display='none';
-    render(); refreshDone(); drawMission(); loadFeed(); loadPlaylists();
+    render(); refreshDone(); drawMission(); loadFeed(); loadPlaylists(); loadVideos();
     if(isAdmin(p)){ $('adminRow').style.display=''; loadAdminPlayers(); }
   }
   $('logout').onclick=function(){
     $('adminSel').value=''; showAdmin(false); $('adminRow').style.display='none';
-    store('gfc_auth', null); auth=null; mine=[]; doneAt=null; render();
+    store('gfc_auth', null); auth=null; mine=[]; doneAt=null; vids=null; render(); signinBox();
     feed=[]; pls=[]; plQ=null; drawMission(); $('feedBox').style.display='none'; $('plBox').style.display='none';
     $('whoBox').style.display='none'; $('nameBox').style.display='';
     $('player').value=''; onPlayer();

@@ -95,6 +95,9 @@
   .acard .delc button{border:0;border-radius:999px;padding:5px 12px;font-weight:700;cursor:pointer}
   .acard .delc .yes{background:#e5484d;color:#fff} .acard .delc .no{background:var(--line);color:var(--fg,#eee)}
   .asum{font-size:13px;color:var(--muted);margin:0 0 10px}
+  .rtbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:8px 0 10px;padding:8px 10px;border:1px solid var(--line,#2a2a2e);border-radius:10px}
+  .rtbar b{color:var(--text)} .rtbar .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .rtbar button{padding:5px 10px;font-size:12px;margin-left:auto}
   .acard{border-left-width:4px}
   .acard.v-Correct{border-left-color:#34c79a} .acard.v-Needs{border-left-color:#e8a23b} .acard.v-Wrong{border-left-color:#e5484d}
   .acard .watch{cursor:pointer}
@@ -409,6 +412,7 @@
       <p class="hint" id="hint">Choose your name and enter your 4-digit PIN. Then play the video and tap a button at the moment you see yourself. · <span class="ar">اختر اسمك وأدخل الرقم السري (4 أرقام)، ثم شغّل الفيديو واضغط على الزر في اللحظة التي ترى فيها نفسك.</span></p>
 
       <div id="teamBox" class="team" style="display:none"></div>
+      <div id="rtBar" class="rtbar" style="display:none"><span id="rtTxt"></span><button type="button" id="rtPause"></button></div>
       <div id="adminList" style="display:none"></div>
       <h3 id="myHead">My tags · <span class="ar">لحظاتي</span></h3>
       <div class="list" id="list"><div class="empty">No tags yet · <span class="ar">لا توجد لحظات بعد</span></div></div>
@@ -2008,16 +2012,58 @@
        ring(tags?rev/tags:null,'Tags reviewed',' '+rev+'/'+tags,'#4a90e2')+
        ring(r.deadline&&rev?ont/rev:null,'Reviewed on time',r.deadline?' deadline '+r.deadline.at:' no next match yet','#e8a23b')+'</div>';
     if(r.deadline) h+='<p class="tlleg">Deadline = 24 h before the day of the next match ('+esc(r.deadline.next)+'). '+(r.deadline.passed?'<span class="bad">Deadline passed.</span>':'<span class="good">Still open.</span>')+'</p>';
-    if(r.coaches.length){ h+='<table class="st"><tr><th>Coach</th><th>Reviewed</th><th>On time</th></tr>';
-      r.coaches.forEach(function(c){ h+='<tr><td>'+esc(c.name)+'</td><td>'+c.reviewed+'</td><td>'+(r.deadline?c.onTime+' ('+pc(c.onTime,c.reviewed)+')':'–')+'</td></tr>'; }); h+='</table>'; }
-    h+='<div class="twrap"><table class="st" id="dashT"><tr><th>Player</th><th>Tags</th><th>Done</th><th>Reviewed</th><th>Read</th><th>Agreed</th><th title="Sure + Correct, or Not sure/Guessing + not correct">Judgement</th><th>💬</th></tr>';
+    var tm=function(x){ x=Math.round(x||0); return x ? Math.floor(x/60)+':'+(x%60<10?'0':'')+x%60 : '–'; };
+    if(r.reviewSecs) h+='<p class="tlleg">⏱ Active review time for this match, all coaches: <b style="color:var(--text)">'+tm(r.reviewSecs)+'</b>'+(rev?' · about '+tm(r.reviewSecs/Math.max(1,P.filter(function(p){ return p.reviewSecs; }).length))+' per player reviewed':'')+'</p>';
+    if(r.coaches.length){ h+='<table class="st"><tr><th>Coach</th><th>Reviewed</th><th>On time</th><th>⏱ Time</th></tr>';
+      r.coaches.forEach(function(c){ h+='<tr><td>'+esc(c.name)+'</td><td>'+c.reviewed+'</td><td>'+(r.deadline?c.onTime+' ('+pc(c.onTime,c.reviewed)+')':'–')+'</td><td>'+tm(c.secs)+'</td></tr>'; }); h+='</table>'; }
+    h+='<div class="twrap"><table class="st" id="dashT"><tr><th>Player</th><th>Tags</th><th>Done</th><th>Reviewed</th><th>Read</th><th>Agreed</th><th title="Sure + Correct, or Not sure/Guessing + not correct">Judgement</th><th>💬</th><th title="Active review time, all coaches">⏱</th></tr>';
     P.forEach(function(p){
-      h+='<tr class="cl" data-p="'+esc(p.name)+'"'+(r.hasSquad&&!p.inSquad?' style="opacity:.55"':'')+'><td>'+esc(p.name)+'</td><td>'+p.tags+'</td><td>'+(p.finished?'✅':'')+'</td><td>'+p.reviewed+'/'+p.tags+'</td><td>'+p.read+'/'+p.reviewed+'</td><td>'+pc(p.correct,p.reviewed)+'</td><td>'+pc(p.judgedMatch,p.judged)+'</td><td>'+(p.newReplies?'<span class="warn">'+p.newReplies+' new</span>':'')+'</td></tr>';
+      h+='<tr class="cl" data-p="'+esc(p.name)+'"'+(r.hasSquad&&!p.inSquad?' style="opacity:.55"':'')+'><td>'+esc(p.name)+'</td><td>'+p.tags+'</td><td>'+(p.finished?'✅':'')+'</td><td>'+p.reviewed+'/'+p.tags+'</td><td>'+p.read+'/'+p.reviewed+'</td><td>'+pc(p.correct,p.reviewed)+'</td><td>'+pc(p.judgedMatch,p.judged)+'</td><td>'+(p.newReplies?'<span class="warn">'+p.newReplies+' new</span>':'')+'</td><td>'+tm(p.reviewSecs)+'</td></tr>';
     });
-    h+='</table></div><p class="tlleg">Agreed = coach said Correct. Judgement = the player\'s "How sure" matched the coach (Sure + Correct, or Not sure / Guessing + not Correct). Tap a player to open his tags. Faded rows = not in this match\'s squad.</p>';
+    h+='</table></div><p class="tlleg">Agreed = coach said Correct. Judgement = the player\'s "How sure" matched the coach (Sure + Correct, or Not sure / Guessing + not Correct). Tap a player to open his tags. Faded rows = not in this match\'s squad. ⏱ = active review time only (idle time and paused time are not counted).</p>';
     B.innerHTML=h;
     Array.prototype.forEach.call(B.querySelectorAll('#dashT tr.cl'), function(tr){ tr.addEventListener('click', function(){ $('adminSel').value=tr.getAttribute('data-p'); loadAdminTags(); }); });
   }
+
+  /* ---- coach review timer ----
+   * Counts only active review time on one player's tags: a player chosen (not the dashboard or the team timeline),
+   * the tab visible, and the coach active in the last 60 s (mouse, keys, touch, scroll, typing) or a clip playing.
+   * "Pause" stops it by hand, e.g. while showing the platform to someone. Sent to the server every 20 s. */
+  var RT = {key:'', unsent:0, pending:0, last:Date.now(), paused:false, p:0, s:0};
+  ['mousemove','mousedown','keydown','wheel','touchstart','touchmove','scroll','input','pointerdown'].forEach(function(ev){
+    document.addEventListener(ev, function(){ RT.last=Date.now(); }, {passive:true, capture:true}); });
+  function rtTarget(){
+    if(!auth || !match || !isAdmin(auth.player) || isViewer(auth.player)) return '';
+    var v=$('adminSel').value; return (v && v.indexOf('__')!==0) ? v : ''; }
+  function rtPlaying(){ try{ return !!(player && ready && player.getPlayerState()===1); }catch(e){ return false; } }
+  function rtActive(){ return !RT.paused && document.visibilityState==='visible' && (Date.now()-RT.last<60000 || rtPlaying()); }
+  function rtFmt(s){ s=Math.max(0,Math.round(s)); var h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60;
+    return (h? h+':'+(m<10?'0':'') : '')+m+':'+(x<10?'0':'')+x; }
+  function rtSend(k, add){
+    if(!k) return; var parts=k.split('\n'); RT.pending+=add;
+    call('reviewTime', {player:auth.player, token:auth.token, match:parts[0], target:parts[1], add:add}, function(r){
+      if(RT.key===k){ RT.pending-=add; if(r && r.ok){ RT.p=r.playerSecs; RT.s=r.squadSecs; } else RT.unsent+=add; rtDraw(); }
+    }, function(){ if(RT.key===k){ RT.pending-=add; RT.unsent+=add; } });
+  }
+  function rtFlush(){ if(RT.key && RT.unsent){ var a=RT.unsent; RT.unsent=0; rtSend(RT.key, a); } }
+  function rtDraw(){
+    var B=$('rtBar');
+    if(!RT.key){ B.style.display='none'; return; }
+    B.style.display=''; var nm=RT.key.split('\n')[1], extra=RT.unsent+RT.pending, act=rtActive();
+    var col=RT.paused?'#e5484d':(act?'#34c79a':'#71717a'), st=RT.paused?'Paused':(act?'Counting':'Idle (not counted)');
+    $('rtTxt').innerHTML='<span class="dot" style="background:'+col+'"></span>⏱ '+st+' · '+esc(nm.split(' ')[0])+': <b>'+rtFmt(RT.p+extra)+
+      '</b> · whole squad this match: <b>'+rtFmt(RT.s+extra)+'</b>';
+    $('rtPause').textContent = RT.paused ? '▶ Resume timer' : '⏸ Pause (showing someone)';
+  }
+  $('rtPause').addEventListener('click', function(){ RT.paused=!RT.paused; if(RT.paused) rtFlush(); rtDraw(); });
+  setInterval(function(){
+    var t=rtTarget(), k=t ? match.name+'\n'+t : '';
+    if(k!==RT.key){ rtFlush(); RT.key=k; RT.unsent=0; RT.pending=0; RT.p=0; RT.s=0; if(k) rtSend(k, 0); }
+    if(k && rtActive()){ RT.unsent++; if(RT.unsent>=20) rtFlush(); }
+    rtDraw();
+  }, 1000);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='hidden') rtFlush(); });
+  window.addEventListener('pagehide', rtFlush);
 
   /* ---- list ---- */
   /* ---- "I finished all my tags" (players only) ---- */
